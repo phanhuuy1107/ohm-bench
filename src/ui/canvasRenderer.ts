@@ -363,7 +363,7 @@ function drawComponent(
       const label = status === 'BURNED' ? 'BURNED' : status === 'LIT' ? 'LED ON' : 'LED';
       const labelColor =
         status === 'BURNED' ? '#b91c1c' : status === 'LIT' ? '#15803d' : '#64748b';
-      drawLabel(ctx, mid, -19, label, angle, labelColor);
+      drawLabel(ctx, mid, -28, label, angle, labelColor);
       break;
     }
   }

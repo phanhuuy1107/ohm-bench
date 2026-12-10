@@ -1,47 +1,81 @@
 # OhmBench
 
-An interactive, educational **DC electronic circuit simulator and puzzle game** built with TypeScript and HTML5 Canvas.
+[![Deploy to GitHub Pages](https://github.com/phanhuuy1107/ohm-bench/actions/workflows/deploy.yml/badge.svg)](https://github.com/phanhuuy1107/ohm-bench/actions/workflows/deploy.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-334155?style=flat-square)
 
-> **Live Demo:** https://phanhuuy1107.github.io/ohm-bench/  
-> **Project status:** Milestone 3 completed — DC Circuit Solver, Light Schematic Canvas Workbench with Nested Component Menus, and 5 Educational Puzzle Levels with automated physics verification.
+An interactive, educational **DC electronic circuit simulator and puzzle game** built from scratch with **TypeScript** and **HTML5 Canvas 2D**.
 
-## Motivation
+👉 **Play Live in Browser:** https://phanhuuy1107.github.io/ohm-bench/
 
-Many software students learn circuit laws (Ohm's Law, Kirchhoff's Laws, voltage dividers, LED current limiting) only as static formulas on paper. **OhmBench** aims to make these concepts tangible through an interactive browser workbench where every wire, resistor, switch, and LED obeys a real Modified Nodal Analysis (MNA) solver.
+![OhmBench Workbench Preview](docs/preview.png)
 
-## Architecture
+---
 
-The codebase separates the physics engine from the UI layer so the solver can be tested independently:
+## Why I Built This
 
-```text
-src/
-├── core/                  # Pure TypeScript DC circuit solver (no DOM dependency)
-│   ├── types.ts           # Component and simulation result models
-│   ├── unionFind.ts       # Disjoint Set Union utilities
-│   ├── linearSolver.ts    # Gaussian Elimination with partial pivoting (Ax = b)
-│   └── circuitSolver.ts   # Modified Nodal Analysis (MNA) + iterative LED model
-├── game/                  # Educational puzzle levels & automated verification
-│   └── levels.ts          # 5 guided circuit puzzles + truth-table testbench
-├── ui/                    # Light-theme HTML5 Canvas workbench
-│   ├── boardTypes.ts      # Grid coordinate & component helpers
-│   ├── presets.ts         # Ready-to-explore example circuits
-│   ├── canvasRenderer.ts  # Schematic symbols + animated current flow
-│   └── workbench.ts       # Interactive controller & live telemetry inspector
-├── main.ts                # Menu bindings & app entry point
-└── style.css              # Neutral light engineering-paper UI theme
-tests/
-├── circuitSolver.test.ts  # 7 physics verification tests (Vitest)
-└── levels.test.ts         # 6 level progression & testbench verification tests
-docs/
-└── physics-model.md       # Notes on the MNA equations and LED model
+As an IT student transitioning toward **Embedded Systems & Applied Electronics**, I wanted to understand foundational circuit behavior—Ohm's Law, Kirchhoff's Laws, LED current limiting, switch logic, and voltage dividers—by implementing the underlying physics solver myself instead of only memorizing static formulas.
+
+## Key Features
+
+* **Real DC Circuit Solver (MNA):** Solves arbitrary series, parallel, and divider circuits using **Modified Nodal Analysis** and **Gaussian Elimination with partial pivoting** (written in pure TypeScript with zero physics/math dependencies).
+* **Physical LED Behavior:** Models forward voltage drop ($V_f \approx 2.0\text{ V}$), reverse-bias blocking via an iterative diode check, safe brightness range (`2–30 mA`), and overcurrent burnout (`> 30 mA`) with live Ohm's Law diagnostics.
+* **5 Guided Educational Levels + Sandbox Mode:**
+  1. **First Light** — Current limiting to prevent LED burnout
+  2. **Target Current** — Sizing a resistor for `10–20 mA` optimal LED current
+  3. **Dual Lights** — Building independent parallel LED branches
+  4. **Hardware AND Gate** — Automated truth-table testbench verifying two switches in series
+  5. **Voltage Divider (2.5V)** — Designing a low-power half-voltage reference from a `5V` rail
+* **Engineering-Paper UI:** Light minimalist Canvas schematic renderer with animated conventional current flow, node voltage labels, live component telemetry (`V`, `I`, `P`), and nested multi-level component menus.
+
+---
+
+## System Architecture
+
+The physics engine (`src/core/`) has **zero DOM dependencies**, allowing all circuit laws and puzzle level verifiers to be tested directly in Node.js with Vitest.
+
+```mermaid
+flowchart LR
+    UI["Canvas Workbench & Menus (src/ui)"]
+    Game["Puzzle Levels & Testbench (src/game)"]
+    Core["MNA DC Circuit Solver (src/core)"]
+
+    UI -->|"Place / Wire / Toggle Switch"| Game
+    Game -->|"CircuitComponent[]"| Core
+    Core -->|"Node Voltages (V), Currents (I), LED Status"| Game
+    Game -->|"Checklist & Physics Feedback"| UI
+    UI -->|"Schematic Symbols + Current Dots (60 FPS)"| UI
 ```
 
-## Roadmap
+### Project Structure
 
-- [x] **Milestone 1:** Project setup + MNA DC circuit solver (`Battery`, `Resistor`, `LED`, `Switch`, `Wire`) + unit tests
-- [x] **Milestone 2:** Interactive HTML5 Canvas schematic workbench + animated current flow + live telemetry inspector
-- [x] **Milestone 3:** 5 educational puzzle levels (Current Limiting, Target Current, Parallel LEDs, Hardware AND Gate, Voltage Divider) + guided feedback & progress tracking
-- [ ] **Milestone 4:** Gameplay GIF, architecture diagram & final portfolio polish
+```text
+ohm-bench/
+├── .github/workflows/deploy.yml  # Automated test, build & GitHub Pages deploy
+├── docs/
+│   ├── physics-model.md          # MNA equations & piecewise-linear LED model notes
+│   └── preview.png               # Workbench screenshot
+├── src/
+│   ├── core/                     # Pure TypeScript DC physics engine
+│   │   ├── types.ts              # Component & simulation telemetry types
+│   │   ├── unionFind.ts          # Disjoint Set Union utilities
+│   │   ├── linearSolver.ts       # Gaussian Elimination with partial pivoting (Ax = b)
+│   │   └── circuitSolver.ts      # Modified Nodal Analysis (MNA) solver
+│   ├── game/
+│   │   └── levels.ts             # 5 guided puzzles + automated truth-table verifier
+│   ├── ui/
+│   │   ├── boardTypes.ts         # Grid coordinate model & formatting helpers
+│   │   ├── presets.ts            # Example sandbox circuits
+│   │   ├── canvasRenderer.ts     # Light schematic renderer + animated current dots
+│   │   └── workbench.ts          # Interactive controller & telemetry inspector
+│   ├── main.ts                   # Nested dropdown menu bindings & bootstrap
+│   └── style.css                 # Neutral light paper UI theme
+└── tests/
+    ├── circuitSolver.test.ts     # 7 DC circuit & LED physics unit tests
+    └── levels.test.ts            # 6 level progression & testbench unit tests
+```
+
+---
 
 ## Running Locally
 
@@ -49,10 +83,15 @@ Requires **Node.js 20+** and **npm**.
 
 ```bash
 npm install
-npm test        # Run physics unit tests
-npm run dev     # Start local dev server
-npm run build   # Type-check and build production bundle
+npm test        # Run all 13 Vitest physics & level tests
+npm run dev     # Start local Vite dev server (http://localhost:5173)
+npm run build   # Type-check with tsc and build production bundle
 ```
+
+## Future Exploration
+
+* Transient RC simulation (Capacitor charging/discharging curve with live oscilloscope plot)
+* NPN Transistor switching & simple logic gates (NOT / NAND)
 
 ## License
 
