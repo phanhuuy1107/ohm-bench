@@ -442,6 +442,136 @@ button {
   padding-top: 1rem;
 }
 
+/* Puzzle Level Mission Card */
+.mission-card {
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 0.8rem;
+  margin-bottom: 0.65rem;
+}
+
+.mission-card.passed {
+  border-color: var(--green-border);
+  background: #fcfffd;
+}
+
+.mission-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.3rem;
+}
+
+.mission-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+}
+
+.mission-topic {
+  font-size: 0.68rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.mission-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.35rem;
+}
+
+.mission-objective {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  margin-bottom: 0.6rem;
+}
+
+.mission-checks {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  margin-bottom: 0.6rem;
+}
+
+.mission-checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.mission-checks li.check-ok {
+  color: var(--green);
+  font-weight: 500;
+}
+
+.mission-checks li.check-pending {
+  color: var(--muted);
+}
+
+.mission-feedback {
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem;
+  margin-bottom: 0.55rem;
+}
+
+.mission-feedback.ok {
+  background: var(--green-bg);
+  border-color: var(--green-border);
+  color: #166534;
+}
+
+.mission-hint {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem;
+  margin-bottom: 0.55rem;
+}
+
+.mission-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.btn-primary {
+  flex: 1.3;
+  padding: 0.38rem 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--neutral-active);
+  color: #ffffff;
+  border: 1px solid var(--neutral-active);
+}
+
+.btn-primary:hover {
+  background: #0f172a;
+}
+
+.level-done-mark {
+  color: var(--green);
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
 .shortcuts {
   list-style: none;
   font-size: 0.76rem;

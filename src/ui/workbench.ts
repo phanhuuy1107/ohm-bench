@@ -1,6 +1,11 @@
 import { solveCircuit } from '../core/circuitSolver';
 import { SimulationResult } from '../core/types';
 import {
+  LevelEvaluation,
+  PUZZLE_LEVELS,
+  PuzzleLevel,
+} from '../game/levels';
+import {
   formatCurrent,
   formatResistance,
   getSecondPoint,
@@ -37,7 +42,12 @@ export class CircuitWorkbench {
   powerOn = true;
   showVoltages = true;
   activePresetDescription = '';
+  activeLevel: PuzzleLevel | null = null;
+  levelEval: LevelEvaluation | null = null;
+  showHint = false;
+  completedLevelIds = new Set<string>();
 
+  private readonly storageKey = 'ohm-bench:completed-levels';
   private idCounter = 100;
   private animFrameId = 0;
   private width = 800;
@@ -52,16 +62,83 @@ export class CircuitWorkbench {
     this.ctx = ctx;
     this.callbacks = callbacks;
 
+    this.loadProgress();
     this.simulation = solveCircuit([]);
-    this.loadPreset(PRESETS[0].id);
+    this.loadLevel(PUZZLE_LEVELS[0].id);
     this.bindEvents();
     this.resize();
     this.startLoop();
   }
 
+  private loadProgress(): void {
+    try {
+      const raw = window.localStorage.getItem(this.storageKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        for (const id of parsed) {
+          if (typeof id === 'string') this.completedLevelIds.add(id);
+        }
+      }
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
+  }
+
+  private saveProgress(): void {
+    try {
+      window.localStorage.setItem(
+        this.storageKey,
+        JSON.stringify([...this.completedLevelIds]),
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  loadLevel(levelId: string): void {
+    const level = PUZZLE_LEVELS.find((l) => l.id === levelId);
+    if (!level) return;
+    this.activeLevel = level;
+    this.showHint = false;
+    this.components = level.starterComponents.map((c) => ({
+      ...c,
+      a: { ...c.a },
+      b: { ...c.b },
+    }));
+    this.activePresetDescription = level.objective;
+    this.selectedId = null;
+    this.wireStart = null;
+    this.powerOn = true;
+    this.recompute();
+  }
+
+  resetLevel(): void {
+    if (this.activeLevel) {
+      this.loadLevel(this.activeLevel.id);
+    }
+  }
+
+  nextLevel(): void {
+    if (!this.activeLevel) return;
+    const idx = PUZZLE_LEVELS.findIndex((l) => l.id === this.activeLevel!.id);
+    const next = PUZZLE_LEVELS[idx + 1];
+    if (next) {
+      this.loadLevel(next.id);
+    }
+  }
+
+  toggleHint(): void {
+    this.showHint = !this.showHint;
+    this.callbacks.onStateChange();
+  }
+
   loadPreset(presetId: string): void {
     const preset = PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
+    this.activeLevel = null;
+    this.levelEval = null;
+    this.showHint = false;
     this.components = preset.components.map((c) => ({
       ...c,
       a: { ...c.a },
@@ -75,10 +152,14 @@ export class CircuitWorkbench {
   }
 
   clearBoard(): void {
+    this.activeLevel = null;
+    this.levelEval = null;
+    this.showHint = false;
     this.components = [];
     this.selectedId = null;
     this.wireStart = null;
-    this.activePresetDescription = 'Blank workbench. Place a 5V battery, resistor, LED, and connect with wires.';
+    this.activePresetDescription =
+      'Free Sandbox mode. Place components from the Components menu and connect them with wires.';
     this.recompute();
   }
 
@@ -125,6 +206,21 @@ export class CircuitWorkbench {
   recompute(): void {
     const coreComponents = this.components.map(toCircuitComponent);
     this.simulation = solveCircuit(coreComponents);
+
+    if (this.activeLevel) {
+      this.levelEval = this.activeLevel.evaluate(
+        this.components,
+        this.simulation,
+        this.powerOn,
+      );
+      if (this.levelEval.passed && !this.completedLevelIds.has(this.activeLevel.id)) {
+        this.completedLevelIds.add(this.activeLevel.id);
+        this.saveProgress();
+      }
+    } else {
+      this.levelEval = null;
+    }
+
     this.callbacks.onStateChange();
   }
 
@@ -364,7 +460,43 @@ export class CircuitWorkbench {
     return best;
   }
 
+  getMissionHtml(): string {
+    if (!this.activeLevel || !this.levelEval) return '';
+
+    const lvl = this.activeLevel;
+    const ev = this.levelEval;
+    const hasNext =
+      PUZZLE_LEVELS.findIndex((l) => l.id === lvl.id) < PUZZLE_LEVELS.length - 1;
+
+    const checksHtml = ev.checks
+      .map(
+        (chk) =>
+          `<li class="${chk.ok ? 'check-ok' : 'check-pending'}"><span>${chk.ok ? '✓' : '○'}</span>${chk.label}</li>`,
+      )
+      .join('');
+
+    return `
+      <div class="mission-card ${ev.passed ? 'passed' : ''}">
+        <div class="mission-header">
+          <span class="mission-badge">Level ${lvl.number} / ${PUZZLE_LEVELS.length}</span>
+          <span class="mission-topic">${lvl.topic}</span>
+        </div>
+        <h2 class="mission-title">${lvl.title}</h2>
+        <p class="mission-objective">${lvl.objective}</p>
+        <ul class="mission-checks">${checksHtml}</ul>
+        <div class="mission-feedback ${ev.passed ? 'ok' : ''}">${ev.feedback}</div>
+        ${this.showHint ? `<div class="mission-hint"><strong>Hint:</strong> ${lvl.hint}</div>` : ''}
+        <div class="mission-actions">
+          <button id="btn-level-hint" class="btn-secondary" type="button">${this.showHint ? 'Hide Hint' : 'Hint'}</button>
+          <button id="btn-level-reset" class="btn-secondary" type="button">Reset</button>
+          ${ev.passed && hasNext ? '<button id="btn-level-next" class="btn-primary" type="button">Next Level →</button>' : ''}
+        </div>
+      </div>
+    `;
+  }
+
   getInspectorHtml(): string {
+    const missionHtml = this.getMissionHtml();
     const burnedLeds = Object.values(this.simulation.components).filter(
       (c) => c.type === 'led' && c.ledStatus === 'BURNED',
     );
@@ -387,10 +519,14 @@ export class CircuitWorkbench {
 
     const selected = this.components.find((c) => c.id === this.selectedId);
     if (!selected) {
+      const noteHtml = this.activeLevel
+        ? ''
+        : `<p><strong>Sandbox Note:</strong> ${this.activePresetDescription}</p>`;
       return `
+        ${missionHtml}
         ${statusBanner}
         <div class="inspector-empty">
-          <p><strong>Preset Note:</strong> ${this.activePresetDescription}</p>
+          ${noteHtml}
           <p class="hint">Click any component in <strong>Select</strong> mode to inspect live Voltage, Current &amp; Power, or click a <strong>Switch</strong> to toggle it.</p>
         </div>
       `;
@@ -409,6 +545,7 @@ export class CircuitWorkbench {
     if (selected.type === 'wire') spec = 'Ideal Conductor (0.1 mΩ)';
 
     return `
+      ${missionHtml}
       ${statusBanner}
       <div class="telemetry-card">
         <div class="telemetry-title">${selected.type.toUpperCase()} <span>#${selected.id}</span></div>
