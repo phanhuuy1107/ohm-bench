@@ -8,59 +8,146 @@
   <body>
     <div id="app">
       <header class="topbar">
-        <div class="brand">
-          <span class="brand-dot"></span>
-          <h1>OhmBench</h1>
-          <span class="tag">DC Circuit Workbench</span>
+        <div class="topbar-left">
+          <div class="brand">
+            <h1>OhmBench</h1>
+          </div>
+
+          <nav class="menubar" aria-label="Simulation controls">
+            <!-- Nested Multi-Level Menu: Components -->
+            <div class="menu-dropdown" data-menu="components">
+              <button class="menu-trigger" type="button" aria-expanded="false">
+                Components <span class="caret">▾</span>
+              </button>
+              <div class="menu-panel">
+                <div class="submenu-item">
+                  <button class="menu-item has-sub" type="button">
+                    <span>Power Sources</span><span class="arrow">▸</span>
+                  </button>
+                  <div class="submenu-panel">
+                    <button class="menu-item" type="button" data-tool="battery">
+                      <span>Battery 5V</span><kbd>3</kbd>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="submenu-item">
+                  <button class="menu-item has-sub" type="button">
+                    <span>Passive (Resistors)</span><span class="arrow">▸</span>
+                  </button>
+                  <div class="submenu-panel">
+                    <button class="menu-item" type="button" data-tool="resistor-220">
+                      <span>Resistor 220 &Omega;</span><kbd>4</kbd>
+                    </button>
+                    <button class="menu-item" type="button" data-tool="resistor-1k">
+                      <span>Resistor 1 k&Omega;</span><kbd>5</kbd>
+                    </button>
+                    <button class="menu-item" type="button" data-tool="resistor-10k">
+                      <span>Resistor 10 k&Omega;</span><kbd>6</kbd>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="submenu-item">
+                  <button class="menu-item has-sub" type="button">
+                    <span>Semiconductors</span><span class="arrow">▸</span>
+                  </button>
+                  <div class="submenu-panel">
+                    <button class="menu-item" type="button" data-tool="led">
+                      <span>LED (2.0V)</span><kbd>7</kbd>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="submenu-item">
+                  <button class="menu-item has-sub" type="button">
+                    <span>Control &amp; Wiring</span><span class="arrow">▸</span>
+                  </button>
+                  <div class="submenu-panel">
+                    <button class="menu-item" type="button" data-tool="switch">
+                      <span>Switch (SPST)</span><kbd>8</kbd>
+                    </button>
+                    <button class="menu-item" type="button" data-tool="wire">
+                      <span>Wire</span><kbd>2</kbd>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dropdown Menu: Presets & Examples -->
+            <div class="menu-dropdown" data-menu="presets">
+              <button class="menu-trigger" type="button" aria-expanded="false">
+                Circuits <span class="caret">▾</span>
+              </button>
+              <div class="menu-panel" id="preset-menu-panel">
+                <div class="menu-group-label">Basic Lessons</div>
+                <button class="menu-item" type="button" data-preset="safe-led">
+                  <span>Safe LED (220&Omega;)</span>
+                </button>
+                <button class="menu-item" type="button" data-preset="burn-led">
+                  <span>LED Overcurrent (Burn)</span>
+                </button>
+
+                <div class="menu-divider"></div>
+                <div class="menu-group-label">Network Analysis</div>
+                <button class="menu-item" type="button" data-preset="voltage-divider">
+                  <span>Voltage Divider (2.5V)</span>
+                </button>
+                <button class="menu-item" type="button" data-preset="parallel-leds">
+                  <span>Parallel LEDs</span>
+                </button>
+
+                <div class="menu-divider"></div>
+                <button class="menu-item danger-text" type="button" id="btn-clear">
+                  <span>Clear Workbench</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Compact neutral quick-action buttons -->
+            <div class="quick-tools">
+              <button class="quick-btn active" type="button" data-tool="select" title="Select or toggle switches (1)">
+                Select
+              </button>
+              <button class="quick-btn" type="button" data-tool="wire" title="Draw wire (2)">
+                Wire
+              </button>
+              <button class="quick-btn" type="button" id="btn-rotate" title="Rotate placement 90° (R)">
+                Rotate <span id="rot-label">0&deg;</span>
+              </button>
+              <button class="quick-btn" type="button" data-tool="delete" title="Delete component (9)">
+                Delete
+              </button>
+            </div>
+          </nav>
         </div>
 
-        <div class="topbar-controls">
-          <label class="preset-wrap">
-            <span>Preset:</span>
-            <select id="preset-select"></select>
-          </label>
-          <button id="btn-power" class="btn-power on">Power: ON</button>
+        <div class="topbar-right">
+          <span class="active-pill" id="active-tool-pill">Mode: Select</span>
           <label class="checkbox-wrap">
             <input type="checkbox" id="chk-voltages" checked />
-            <span>Node Voltages</span>
+            <span>Voltages</span>
           </label>
-          <button id="btn-clear" class="btn-ghost">Clear</button>
+          <button id="btn-power" class="btn-power on" type="button">Power: ON</button>
         </div>
       </header>
 
       <div class="workspace">
-        <aside class="toolbar" id="toolbar">
-          <div class="toolbar-section">Tools</div>
-          <button class="tool-btn active" data-tool="select"><span>1</span> Select / Toggle</button>
-          <button class="tool-btn" data-tool="wire"><span>2</span> Wire</button>
-          <button class="tool-btn" data-tool="delete"><span>9</span> Delete</button>
-
-          <div class="toolbar-section">Components</div>
-          <button class="tool-btn" data-tool="battery"><span>3</span> Battery 5V</button>
-          <button class="tool-btn" data-tool="resistor-220"><span>4</span> Resistor 220&Omega;</button>
-          <button class="tool-btn" data-tool="resistor-1k"><span>5</span> Resistor 1k&Omega;</button>
-          <button class="tool-btn" data-tool="resistor-10k"><span>6</span> Resistor 10k&Omega;</button>
-          <button class="tool-btn" data-tool="led"><span>7</span> LED (2.0V)</button>
-          <button class="tool-btn" data-tool="switch"><span>8</span> Switch</button>
-
-          <div class="toolbar-section">Placement</div>
-          <button id="btn-rotate" class="tool-btn"><span>R</span> Rotate (<em id="rot-label">0&deg;</em>)</button>
-        </aside>
-
         <main class="canvas-stage">
           <canvas id="circuit-canvas"></canvas>
         </main>
 
         <aside class="inspector">
-          <div class="toolbar-section">Live Telemetry</div>
+          <div class="inspector-section">Telemetry &amp; Diagnostics</div>
           <div id="inspector-content"></div>
 
-          <div class="toolbar-section shortcuts-title">Shortcuts</div>
+          <div class="inspector-section shortcuts-title">Keyboard Shortcuts</div>
           <ul class="shortcuts">
-            <li><kbd>1</kbd>–<kbd>9</kbd> Switch tool</li>
-            <li><kbd>R</kbd> Rotate component 90&deg;</li>
-            <li><kbd>Del</kbd> Delete selected</li>
-            <li><kbd>Esc</kbd> Cancel wire / Select</li>
+            <li><kbd>1</kbd> Select / Toggle &nbsp;<kbd>2</kbd> Wire</li>
+            <li><kbd>3</kbd> Battery &nbsp;<kbd>4</kbd>–<kbd>6</kbd> Resistors</li>
+            <li><kbd>7</kbd> LED &nbsp;<kbd>8</kbd> Switch &nbsp;<kbd>9</kbd> Delete</li>
+            <li><kbd>R</kbd> Rotate 90&deg; &nbsp;<kbd>Esc</kbd> Cancel</li>
           </ul>
         </aside>
       </div>

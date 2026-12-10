@@ -1,33 +1,92 @@
 import './style.css';
 import { ToolType } from './ui/boardTypes';
-import { PRESETS } from './ui/presets';
 import { CircuitWorkbench } from './ui/workbench';
 
+const TOOL_LABELS: Record<ToolType, string> = {
+  select: 'Select',
+  wire: 'Wire',
+  battery: 'Battery 5V',
+  'resistor-220': 'Resistor 220Ω',
+  'resistor-1k': 'Resistor 1kΩ',
+  'resistor-10k': 'Resistor 10kΩ',
+  led: 'LED (2.0V)',
+  switch: 'Switch',
+  delete: 'Delete',
+};
+
 const canvas = document.getElementById('circuit-canvas') as HTMLCanvasElement;
-const presetSelect = document.getElementById('preset-select') as HTMLSelectElement;
 const powerBtn = document.getElementById('btn-power') as HTMLButtonElement;
 const voltagesChk = document.getElementById('chk-voltages') as HTMLInputElement;
 const clearBtn = document.getElementById('btn-clear') as HTMLButtonElement;
 const rotateBtn = document.getElementById('btn-rotate') as HTMLButtonElement;
 const rotLabel = document.getElementById('rot-label') as HTMLElement;
+const activeToolPill = document.getElementById('active-tool-pill') as HTMLElement;
 const inspectorEl = document.getElementById('inspector-content') as HTMLElement;
+
 const toolButtons = Array.from(
   document.querySelectorAll<HTMLButtonElement>('[data-tool]'),
 );
+const presetButtons = Array.from(
+  document.querySelectorAll<HTMLButtonElement>('[data-preset]'),
+);
+const dropdowns = Array.from(
+  document.querySelectorAll<HTMLElement>('.menu-dropdown'),
+);
+const submenuItems = Array.from(
+  document.querySelectorAll<HTMLElement>('.submenu-item'),
+);
 
-// Populate preset dropdown
-for (const preset of PRESETS) {
-  const opt = document.createElement('option');
-  opt.value = preset.id;
-  opt.textContent = preset.name;
-  presetSelect.appendChild(opt);
+const closeAllMenus = (): void => {
+  for (const dd of dropdowns) {
+    dd.classList.remove('open');
+    dd.querySelector('.menu-trigger')?.setAttribute('aria-expanded', 'false');
+  }
+  for (const sub of submenuItems) {
+    sub.classList.remove('sub-open');
+  }
+};
+
+// Toggle top-level dropdown menus on click
+for (const dd of dropdowns) {
+  const trigger = dd.querySelector<HTMLButtonElement>('.menu-trigger');
+  trigger?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const wasOpen = dd.classList.contains('open');
+    closeAllMenus();
+    if (!wasOpen) {
+      dd.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+    }
+  });
 }
+
+// Support clicking submenu headers (in addition to hover)
+for (const sub of submenuItems) {
+  const btn = sub.querySelector<HTMLButtonElement>('.has-sub');
+  btn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const wasOpen = sub.classList.contains('sub-open');
+    for (const other of submenuItems) {
+      other.classList.remove('sub-open');
+    }
+    if (!wasOpen) {
+      sub.classList.add('sub-open');
+    }
+  });
+}
+
+// Close dropdowns when clicking outside or pressing Escape
+document.addEventListener('click', () => closeAllMenus());
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeAllMenus();
+});
 
 const syncUi = (): void => {
   for (const btn of toolButtons) {
     btn.classList.toggle('active', btn.dataset.tool === workbench.activeTool);
   }
   rotLabel.textContent = `${workbench.rotation * 90}°`;
+  activeToolPill.textContent = `Mode: ${TOOL_LABELS[workbench.activeTool]}`;
   powerBtn.textContent = workbench.powerOn ? 'Power: ON' : 'Power: OFF';
   powerBtn.classList.toggle('on', workbench.powerOn);
 
@@ -46,20 +105,32 @@ const syncUi = (): void => {
 const workbench = new CircuitWorkbench(canvas, { onStateChange: syncUi });
 syncUi();
 
-presetSelect.addEventListener('change', () => {
-  workbench.loadPreset(presetSelect.value);
-});
+for (const btn of toolButtons) {
+  btn.addEventListener('click', () => {
+    const tool = btn.dataset.tool as ToolType | undefined;
+    if (tool) {
+      workbench.setTool(tool);
+      closeAllMenus();
+    }
+  });
+}
+
+for (const btn of presetButtons) {
+  btn.addEventListener('click', () => {
+    const presetId = btn.dataset.preset;
+    if (presetId) {
+      workbench.loadPreset(presetId);
+      closeAllMenus();
+    }
+  });
+}
 
 powerBtn.addEventListener('click', () => workbench.togglePower());
 voltagesChk.addEventListener('change', () =>
   workbench.setShowVoltages(voltagesChk.checked),
 );
-clearBtn.addEventListener('click', () => workbench.clearBoard());
+clearBtn.addEventListener('click', () => {
+  workbench.clearBoard();
+  closeAllMenus();
+});
 rotateBtn.addEventListener('click', () => workbench.rotate());
-
-for (const btn of toolButtons) {
-  btn.addEventListener('click', () => {
-    const tool = btn.dataset.tool as ToolType | undefined;
-    if (tool) workbench.setTool(tool);
-  });
-}
