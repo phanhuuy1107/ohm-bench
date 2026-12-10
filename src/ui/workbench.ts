@@ -20,6 +20,7 @@ import {
   pixelToGrid,
   renderBoard,
 } from './canvasRenderer';
+import { Lang, TRANSLATIONS } from './i18n';
 import { PRESETS } from './presets';
 
 export interface WorkbenchCallbacks {
@@ -41,13 +42,15 @@ export class CircuitWorkbench {
   wireStart: GridPoint | null = null;
   powerOn = true;
   showVoltages = true;
-  activePresetDescription = '';
+  activePresetId: string | null = null;
   activeLevel: PuzzleLevel | null = null;
   levelEval: LevelEvaluation | null = null;
   showHint = false;
   completedLevelIds = new Set<string>();
+  lang: Lang = 'vi';
 
   private readonly storageKey = 'ohm-bench:completed-levels';
+  private readonly langKey = 'ohm-bench:lang';
   private idCounter = 100;
   private animFrameId = 0;
   private width = 800;
@@ -62,16 +65,21 @@ export class CircuitWorkbench {
     this.ctx = ctx;
     this.callbacks = callbacks;
 
-    this.loadProgress();
+    this.loadPreferences();
     this.simulation = solveCircuit([]);
-    this.loadLevel(PUZZLE_LEVELS[0].id);
+    // Start with a calm, safe LED circuit in the background behind the Welcome screen
+    this.loadPreset(PRESETS[0].id);
     this.bindEvents();
     this.resize();
     this.startLoop();
   }
 
-  private loadProgress(): void {
+  private loadPreferences(): void {
     try {
+      const savedLang = window.localStorage.getItem(this.langKey);
+      if (savedLang === 'vi' || savedLang === 'en') {
+        this.lang = savedLang;
+      }
       const raw = window.localStorage.getItem(this.storageKey);
       if (!raw) return;
       const parsed = JSON.parse(raw);
@@ -83,6 +91,16 @@ export class CircuitWorkbench {
     } catch {
       // Ignore storage errors in restricted environments
     }
+  }
+
+  setLang(lang: Lang): void {
+    this.lang = lang;
+    try {
+      window.localStorage.setItem(this.langKey, lang);
+    } catch {
+      // Ignore storage errors
+    }
+    this.recompute();
   }
 
   private saveProgress(): void {
@@ -100,13 +118,13 @@ export class CircuitWorkbench {
     const level = PUZZLE_LEVELS.find((l) => l.id === levelId);
     if (!level) return;
     this.activeLevel = level;
+    this.activePresetId = null;
     this.showHint = false;
     this.components = level.starterComponents.map((c) => ({
       ...c,
       a: { ...c.a },
       b: { ...c.b },
     }));
-    this.activePresetDescription = level.objective;
     this.selectedId = null;
     this.wireStart = null;
     this.powerOn = true;
@@ -137,6 +155,7 @@ export class CircuitWorkbench {
     const preset = PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
     this.activeLevel = null;
+    this.activePresetId = preset.id;
     this.levelEval = null;
     this.showHint = false;
     this.components = preset.components.map((c) => ({
@@ -144,7 +163,6 @@ export class CircuitWorkbench {
       a: { ...c.a },
       b: { ...c.b },
     }));
-    this.activePresetDescription = preset.description;
     this.selectedId = null;
     this.wireStart = null;
     this.powerOn = true;
@@ -153,13 +171,12 @@ export class CircuitWorkbench {
 
   clearBoard(): void {
     this.activeLevel = null;
+    this.activePresetId = null;
     this.levelEval = null;
     this.showHint = false;
     this.components = [];
     this.selectedId = null;
     this.wireStart = null;
-    this.activePresetDescription =
-      'Free Sandbox mode. Place components from the Components menu and connect them with wires.';
     this.recompute();
   }
 
@@ -212,6 +229,7 @@ export class CircuitWorkbench {
         this.components,
         this.simulation,
         this.powerOn,
+        this.lang,
       );
       if (this.levelEval.passed && !this.completedLevelIds.has(this.activeLevel.id)) {
         this.completedLevelIds.add(this.activeLevel.id);
@@ -463,7 +481,9 @@ export class CircuitWorkbench {
   getMissionHtml(): string {
     if (!this.activeLevel || !this.levelEval) return '';
 
+    const t = TRANSLATIONS[this.lang];
     const lvl = this.activeLevel;
+    const copy = lvl.copy[this.lang];
     const ev = this.levelEval;
     const hasNext =
       PUZZLE_LEVELS.findIndex((l) => l.id === lvl.id) < PUZZLE_LEVELS.length - 1;
@@ -478,24 +498,25 @@ export class CircuitWorkbench {
     return `
       <div class="mission-card ${ev.passed ? 'passed' : ''}">
         <div class="mission-header">
-          <span class="mission-badge">Level ${lvl.number} / ${PUZZLE_LEVELS.length}</span>
-          <span class="mission-topic">${lvl.topic}</span>
+          <span class="mission-badge">${t.levelBadge(lvl.number, PUZZLE_LEVELS.length)}</span>
+          <span class="mission-topic">${copy.topic}</span>
         </div>
-        <h2 class="mission-title">${lvl.title}</h2>
-        <p class="mission-objective">${lvl.objective}</p>
+        <h2 class="mission-title">${copy.title}</h2>
+        <p class="mission-objective">${copy.objective}</p>
         <ul class="mission-checks">${checksHtml}</ul>
         <div class="mission-feedback ${ev.passed ? 'ok' : ''}">${ev.feedback}</div>
-        ${this.showHint ? `<div class="mission-hint"><strong>Hint:</strong> ${lvl.hint}</div>` : ''}
+        ${this.showHint ? `<div class="mission-hint"><strong>${t.hintLabel}</strong> ${copy.hint}</div>` : ''}
         <div class="mission-actions">
-          <button id="btn-level-hint" class="btn-secondary" type="button">${this.showHint ? 'Hide Hint' : 'Hint'}</button>
-          <button id="btn-level-reset" class="btn-secondary" type="button">Reset</button>
-          ${ev.passed && hasNext ? '<button id="btn-level-next" class="btn-primary" type="button">Next Level →</button>' : ''}
+          <button id="btn-level-hint" class="btn-secondary" type="button">${this.showHint ? t.hideHint : t.showHint}</button>
+          <button id="btn-level-reset" class="btn-secondary" type="button">${t.resetBtn}</button>
+          ${ev.passed && hasNext ? `<button id="btn-level-next" class="btn-primary" type="button">${t.nextLevelBtn}</button>` : ''}
         </div>
       </div>
     `;
   }
 
   getInspectorHtml(): string {
+    const t = TRANSLATIONS[this.lang];
     const missionHtml = this.getMissionHtml();
     const burnedLeds = Object.values(this.simulation.components).filter(
       (c) => c.type === 'led' && c.ledStatus === 'BURNED',
@@ -506,28 +527,31 @@ export class CircuitWorkbench {
 
     let statusBanner = '';
     if (!this.powerOn) {
-      statusBanner = `<div class="status-box muted">Power is OFF. Click <strong>Power ON</strong> to simulate.</div>`;
+      statusBanner = `<div class="status-box muted">${t.statusPowerOff}</div>`;
     } else if (!this.simulation.converged) {
-      statusBanner = `<div class="status-box danger"><strong>Short Circuit!</strong> ${this.simulation.error ?? 'Check voltage source loop.'}</div>`;
+      statusBanner = `<div class="status-box danger">${t.statusShortCircuit}</div>`;
     } else if (burnedLeds.length > 0) {
-      statusBanner = `<div class="status-box danger"><strong>LED Overcurrent (&gt;30 mA)!</strong><br/>An LED has almost no internal resistance once conducting. Add a series resistor (e.g. 220Ω):<br/><code>R = (5V - 2V) / 0.015A ≈ 200Ω</code></div>`;
+      statusBanner = `<div class="status-box danger">${t.statusOvercurrent}</div>`;
     } else if (litLeds.length > 0) {
-      statusBanner = `<div class="status-box success"><strong>Circuit Healthy!</strong> ${litLeds.length} LED(s) operating in safe current range (2–30 mA).</div>`;
+      statusBanner = `<div class="status-box success">${t.statusHealthy(litLeds.length)}</div>`;
     } else {
-      statusBanner = `<div class="status-box info">Circuit solved cleanly. Close a switch or complete a loop to drive current.</div>`;
+      statusBanner = `<div class="status-box info">${t.statusIdle}</div>`;
     }
 
     const selected = this.components.find((c) => c.id === this.selectedId);
     if (!selected) {
+      const presetDesc = this.activePresetId
+        ? t.presetDescriptions[this.activePresetId] ?? ''
+        : t.sandboxCleared;
       const noteHtml = this.activeLevel
         ? ''
-        : `<p><strong>Sandbox Note:</strong> ${this.activePresetDescription}</p>`;
+        : `<p><strong>${t.sandboxNote}</strong> ${presetDesc}</p>`;
       return `
         ${missionHtml}
         ${statusBanner}
         <div class="inspector-empty">
           ${noteHtml}
-          <p class="hint">Click any component in <strong>Select</strong> mode to inspect live Voltage, Current &amp; Power, or click a <strong>Switch</strong> to toggle it.</p>
+          <p class="hint">${t.inspectorHint}</p>
         </div>
       `;
     }
@@ -541,8 +565,8 @@ export class CircuitWorkbench {
     if (selected.type === 'battery') spec = `${selected.voltage ?? 5} V DC`;
     if (selected.type === 'resistor') spec = formatResistance(selected.resistance ?? 220);
     if (selected.type === 'led') spec = `Vf = ${selected.forwardVoltage ?? 2.0} V · ${res?.ledStatus ?? 'OFF'}`;
-    if (selected.type === 'switch') spec = selected.closed ? 'CLOSED (ON)' : 'OPEN (OFF)';
-    if (selected.type === 'wire') spec = 'Ideal Conductor (0.1 mΩ)';
+    if (selected.type === 'switch') spec = selected.closed ? t.switchClosed : t.switchOpen;
+    if (selected.type === 'wire') spec = t.idealWire;
 
     return `
       ${missionHtml}
@@ -551,13 +575,13 @@ export class CircuitWorkbench {
         <div class="telemetry-title">${selected.type.toUpperCase()} <span>#${selected.id}</span></div>
         <div class="telemetry-spec">${spec}</div>
         <dl class="telemetry-grid">
-          <dt>Voltage Drop</dt><dd>${vDrop}</dd>
-          <dt>Current (I)</dt><dd>${curr}</dd>
-          <dt>Power (P)</dt><dd>${power}</dd>
+          <dt>${t.voltageDrop}</dt><dd>${vDrop}</dd>
+          <dt>${t.current}</dt><dd>${curr}</dd>
+          <dt>${t.power}</dt><dd>${power}</dd>
         </dl>
         <div class="telemetry-actions">
-          ${selected.type === 'switch' ? '<button id="btn-toggle-sw" class="btn-secondary">Toggle Switch</button>' : ''}
-          <button id="btn-delete-sel" class="btn-danger">Delete</button>
+          ${selected.type === 'switch' ? `<button id="btn-toggle-sw" class="btn-secondary">${t.toggleSwitch}</button>` : ''}
+          <button id="btn-delete-sel" class="btn-danger">${t.deleteBtn}</button>
         </div>
       </div>
     `;

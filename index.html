@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OhmBench — Interactive DC Circuit Simulator</title>
+    <title>OhmBench — Mô phỏng mạch điện tử DC tương tác</title>
   </head>
   <body>
     <div id="app">
@@ -17,7 +17,7 @@
             <!-- Dropdown Menu: Educational Puzzle Levels -->
             <div class="menu-dropdown" data-menu="levels">
               <button class="menu-trigger" type="button" aria-expanded="false">
-                Levels <span class="caret">▾</span>
+                <span data-i18n="menuLevels">Màn chơi</span> <span class="caret">▾</span>
               </button>
               <div class="menu-panel" id="levels-menu-panel"></div>
             </div>
@@ -25,58 +25,58 @@
             <!-- Nested Multi-Level Menu: Components -->
             <div class="menu-dropdown" data-menu="components">
               <button class="menu-trigger" type="button" aria-expanded="false">
-                Components <span class="caret">▾</span>
+                <span data-i18n="menuComponents">Linh kiện</span> <span class="caret">▾</span>
               </button>
               <div class="menu-panel">
                 <div class="submenu-item">
                   <button class="menu-item has-sub" type="button">
-                    <span>Power Sources</span><span class="arrow">▸</span>
+                    <span data-i18n="subPower">Nguồn điện</span><span class="arrow">▸</span>
                   </button>
                   <div class="submenu-panel">
                     <button class="menu-item" type="button" data-tool="battery">
-                      <span>Battery 5V</span><kbd>3</kbd>
+                      <span data-tool-label="battery">Nguồn 5V</span><kbd>3</kbd>
                     </button>
                   </div>
                 </div>
 
                 <div class="submenu-item">
                   <button class="menu-item has-sub" type="button">
-                    <span>Passive (Resistors)</span><span class="arrow">▸</span>
+                    <span data-i18n="subPassive">Thụ động (Điện trở)</span><span class="arrow">▸</span>
                   </button>
                   <div class="submenu-panel">
                     <button class="menu-item" type="button" data-tool="resistor-220">
-                      <span>Resistor 220 &Omega;</span><kbd>4</kbd>
+                      <span data-tool-label="resistor-220">Điện trở 220Ω</span><kbd>4</kbd>
                     </button>
                     <button class="menu-item" type="button" data-tool="resistor-1k">
-                      <span>Resistor 1 k&Omega;</span><kbd>5</kbd>
+                      <span data-tool-label="resistor-1k">Điện trở 1kΩ</span><kbd>5</kbd>
                     </button>
                     <button class="menu-item" type="button" data-tool="resistor-10k">
-                      <span>Resistor 10 k&Omega;</span><kbd>6</kbd>
+                      <span data-tool-label="resistor-10k">Điện trở 10kΩ</span><kbd>6</kbd>
                     </button>
                   </div>
                 </div>
 
                 <div class="submenu-item">
                   <button class="menu-item has-sub" type="button">
-                    <span>Semiconductors</span><span class="arrow">▸</span>
+                    <span data-i18n="subSemi">Bán dẫn</span><span class="arrow">▸</span>
                   </button>
                   <div class="submenu-panel">
                     <button class="menu-item" type="button" data-tool="led">
-                      <span>LED (2.0V)</span><kbd>7</kbd>
+                      <span data-tool-label="led">Đèn LED (2.0V)</span><kbd>7</kbd>
                     </button>
                   </div>
                 </div>
 
                 <div class="submenu-item">
                   <button class="menu-item has-sub" type="button">
-                    <span>Control &amp; Wiring</span><span class="arrow">▸</span>
+                    <span data-i18n="subControl">Điều khiển &amp; Dây dẫn</span><span class="arrow">▸</span>
                   </button>
                   <div class="submenu-panel">
                     <button class="menu-item" type="button" data-tool="switch">
-                      <span>Switch (SPST)</span><kbd>8</kbd>
+                      <span data-tool-label="switch">Công tắc</span><kbd>8</kbd>
                     </button>
                     <button class="menu-item" type="button" data-tool="wire">
-                      <span>Wire</span><kbd>2</kbd>
+                      <span data-tool-label="wire">Dây dẫn</span><kbd>2</kbd>
                     </button>
                   </div>
                 </div>
@@ -86,77 +86,115 @@
             <!-- Dropdown Menu: Presets & Examples -->
             <div class="menu-dropdown" data-menu="presets">
               <button class="menu-trigger" type="button" aria-expanded="false">
-                Circuits <span class="caret">▾</span>
+                <span data-i18n="menuCircuits">Mạch mẫu</span> <span class="caret">▾</span>
               </button>
               <div class="menu-panel" id="preset-menu-panel">
-                <div class="menu-group-label">Basic Lessons</div>
+                <div class="menu-group-label" data-i18n="groupBasic">Bài học cơ bản</div>
                 <button class="menu-item" type="button" data-preset="safe-led">
-                  <span>Safe LED (220&Omega;)</span>
+                  <span data-preset-label="safe-led">LED an toàn (220Ω)</span>
                 </button>
                 <button class="menu-item" type="button" data-preset="burn-led">
-                  <span>LED Overcurrent (Burn)</span>
+                  <span data-preset-label="burn-led">LED quá dòng (Cháy!)</span>
                 </button>
 
                 <div class="menu-divider"></div>
-                <div class="menu-group-label">Network Analysis</div>
+                <div class="menu-group-label" data-i18n="groupNetwork">Phân tích mạch</div>
                 <button class="menu-item" type="button" data-preset="voltage-divider">
-                  <span>Voltage Divider (2.5V)</span>
+                  <span data-preset-label="voltage-divider">Cầu phân áp (2.5V)</span>
                 </button>
                 <button class="menu-item" type="button" data-preset="parallel-leds">
-                  <span>Parallel LEDs</span>
+                  <span data-preset-label="parallel-leds">Hai LED song song</span>
                 </button>
 
                 <div class="menu-divider"></div>
                 <button class="menu-item danger-text" type="button" id="btn-clear">
-                  <span>Clear Workbench</span>
+                  <span data-i18n="clearBoard">Xóa trắng bảng mạch</span>
                 </button>
               </div>
             </div>
 
             <!-- Compact neutral quick-action buttons -->
             <div class="quick-tools">
-              <button class="quick-btn active" type="button" data-tool="select" title="Select or toggle switches (1)">
-                Select
+              <button class="quick-btn active" type="button" data-tool="select">
+                <span data-tool-label="select">Chọn</span>
               </button>
-              <button class="quick-btn" type="button" data-tool="wire" title="Draw wire (2)">
-                Wire
+              <button class="quick-btn" type="button" data-tool="wire">
+                <span data-tool-label="wire">Dây dẫn</span>
               </button>
-              <button class="quick-btn" type="button" id="btn-rotate" title="Rotate placement 90° (R)">
-                Rotate <span id="rot-label">0&deg;</span>
+              <button class="quick-btn" type="button" id="btn-rotate">
+                <span data-i18n="rotate">Xoay</span> <span id="rot-label">0&deg;</span>
               </button>
-              <button class="quick-btn" type="button" data-tool="delete" title="Delete component (9)">
-                Delete
+              <button class="quick-btn" type="button" data-tool="delete">
+                <span data-tool-label="delete">Xóa</span>
               </button>
             </div>
           </nav>
         </div>
 
         <div class="topbar-right">
-          <span class="active-pill" id="active-tool-pill">Mode: Select</span>
+          <span class="active-pill" id="active-tool-pill">Chế độ: Chọn</span>
           <label class="checkbox-wrap">
             <input type="checkbox" id="chk-voltages" checked />
-            <span>Voltages</span>
+            <span data-i18n="voltages">Điện áp</span>
           </label>
-          <button id="btn-power" class="btn-power on" type="button">Power: ON</button>
+          <button id="btn-power" class="btn-power on" type="button">Nguồn: BẬT</button>
+          <button id="btn-guide" class="quick-btn" type="button" data-i18n="guideBtn">Hướng dẫn</button>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn active" data-lang="vi">VI</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
         </div>
       </header>
 
       <div class="workspace">
         <main class="canvas-stage">
           <canvas id="circuit-canvas"></canvas>
+
+          <!-- Clean Welcome / Legend Overlay -->
+          <div id="welcome-overlay" class="welcome-overlay">
+            <div class="welcome-card">
+              <div class="welcome-top">
+                <div>
+                  <h2 class="welcome-title">OhmBench</h2>
+                  <p class="welcome-subtitle" data-i18n="welcomeSubtitle">
+                    Bàn thí nghiệm mô phỏng mạch điện tử DC tương tác
+                  </p>
+                </div>
+                <div class="lang-switch" role="group" aria-label="Language">
+                  <button type="button" class="lang-btn active" data-lang="vi">VI</button>
+                  <button type="button" class="lang-btn" data-lang="en">EN</button>
+                </div>
+              </div>
+
+              <p class="welcome-desc" data-i18n="welcomeDesc"></p>
+
+              <div class="welcome-legend">
+                <div class="welcome-legend-title" data-i18n="legendTitle"></div>
+                <ul>
+                  <li id="legend-nodes"></li>
+                  <li id="legend-controls"></li>
+                  <li id="legend-physics"></li>
+                </ul>
+              </div>
+
+              <div class="welcome-actions">
+                <button id="btn-welcome-level1" class="btn-primary" type="button" data-i18n="startLevel1">
+                  Bắt đầu Màn 1
+                </button>
+                <button id="btn-welcome-sandbox" class="btn-secondary" type="button" data-i18n="openSandbox">
+                  Mở chế độ Tự do
+                </button>
+              </div>
+            </div>
+          </div>
         </main>
 
         <aside class="inspector">
-          <div class="inspector-section">Telemetry &amp; Diagnostics</div>
+          <div class="inspector-section" data-i18n="telemetryHeader">Đo kiểm &amp; Chẩn đoán</div>
           <div id="inspector-content"></div>
 
-          <div class="inspector-section shortcuts-title">Keyboard Shortcuts</div>
-          <ul class="shortcuts">
-            <li><kbd>1</kbd> Select / Toggle &nbsp;<kbd>2</kbd> Wire</li>
-            <li><kbd>3</kbd> Battery &nbsp;<kbd>4</kbd>–<kbd>6</kbd> Resistors</li>
-            <li><kbd>7</kbd> LED &nbsp;<kbd>8</kbd> Switch &nbsp;<kbd>9</kbd> Delete</li>
-            <li><kbd>R</kbd> Rotate 90&deg; &nbsp;<kbd>Esc</kbd> Cancel</li>
-          </ul>
+          <div class="inspector-section shortcuts-title" data-i18n="shortcutsHeader">Phím tắt nhanh</div>
+          <ul class="shortcuts" id="shortcuts-list"></ul>
         </aside>
       </div>
     </div>
