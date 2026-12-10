@@ -83,10 +83,10 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeAllMenus();
 });
 
-const renderLevelsMenu = (): void => {
+const renderLevelsMenu = (wb: CircuitWorkbench): void => {
   const itemsHtml = PUZZLE_LEVELS.map((lvl) => {
-    const isActive = workbench.activeLevel?.id === lvl.id;
-    const isDone = workbench.completedLevelIds.has(lvl.id);
+    const isActive = wb.activeLevel?.id === lvl.id;
+    const isDone = wb.completedLevelIds.has(lvl.id);
     return `
       <button class="menu-item ${isActive ? 'active' : ''}" type="button" data-level="${lvl.id}">
         <span>${lvl.number}. ${lvl.title}</span>
@@ -96,10 +96,10 @@ const renderLevelsMenu = (): void => {
   }).join('');
 
   levelsMenuPanel.innerHTML = `
-    <div class="menu-group-label">Guided Puzzles (${workbench.completedLevelIds.size}/${PUZZLE_LEVELS.length})</div>
+    <div class="menu-group-label">Guided Puzzles (${wb.completedLevelIds.size}/${PUZZLE_LEVELS.length})</div>
     ${itemsHtml}
     <div class="menu-divider"></div>
-    <button class="menu-item ${workbench.activeLevel === null ? 'active' : ''}" type="button" data-sandbox="true">
+    <button class="menu-item ${wb.activeLevel === null ? 'active' : ''}" type="button" data-sandbox="true">
       <span>Free Sandbox Mode</span>
     </button>
   `;
@@ -108,7 +108,7 @@ const renderLevelsMenu = (): void => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.level;
       if (id) {
-        workbench.loadLevel(id);
+        wb.loadLevel(id);
         closeAllMenus();
       }
     });
@@ -116,42 +116,42 @@ const renderLevelsMenu = (): void => {
 
   const sandboxBtn = levelsMenuPanel.querySelector<HTMLButtonElement>('[data-sandbox]');
   sandboxBtn?.addEventListener('click', () => {
-    workbench.clearBoard();
+    wb.clearBoard();
     closeAllMenus();
   });
 };
 
-const syncUi = (): void => {
+const syncUi = (wb: CircuitWorkbench): void => {
   for (const btn of toolButtons) {
-    btn.classList.toggle('active', btn.dataset.tool === workbench.activeTool);
+    btn.classList.toggle('active', btn.dataset.tool === wb.activeTool);
   }
-  rotLabel.textContent = `${workbench.rotation * 90}°`;
-  activeToolPill.textContent = `Mode: ${TOOL_LABELS[workbench.activeTool]}`;
-  powerBtn.textContent = workbench.powerOn ? 'Power: ON' : 'Power: OFF';
-  powerBtn.classList.toggle('on', workbench.powerOn);
+  rotLabel.textContent = `${wb.rotation * 90}°`;
+  activeToolPill.textContent = `Mode: ${TOOL_LABELS[wb.activeTool]}`;
+  powerBtn.textContent = wb.powerOn ? 'Power: ON' : 'Power: OFF';
+  powerBtn.classList.toggle('on', wb.powerOn);
 
-  renderLevelsMenu();
-  inspectorEl.innerHTML = workbench.getInspectorHtml();
+  renderLevelsMenu(wb);
+  inspectorEl.innerHTML = wb.getInspectorHtml();
 
   document.getElementById('btn-delete-sel')?.addEventListener('click', () =>
-    workbench.deleteSelected(),
+    wb.deleteSelected(),
   );
   document.getElementById('btn-toggle-sw')?.addEventListener('click', () =>
-    workbench.toggleSelectedSwitch(),
+    wb.toggleSelectedSwitch(),
   );
   document.getElementById('btn-level-hint')?.addEventListener('click', () =>
-    workbench.toggleHint(),
+    wb.toggleHint(),
   );
   document.getElementById('btn-level-reset')?.addEventListener('click', () =>
-    workbench.resetLevel(),
+    wb.resetLevel(),
   );
   document.getElementById('btn-level-next')?.addEventListener('click', () =>
-    workbench.nextLevel(),
+    wb.nextLevel(),
   );
 };
 
 const workbench = new CircuitWorkbench(canvas, { onStateChange: syncUi });
-syncUi();
+syncUi(workbench);
 
 for (const btn of toolButtons) {
   btn.addEventListener('click', () => {

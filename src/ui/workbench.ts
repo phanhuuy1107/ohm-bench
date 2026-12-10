@@ -23,7 +23,7 @@ import {
 import { PRESETS } from './presets';
 
 export interface WorkbenchCallbacks {
-  onStateChange: () => void;
+  onStateChange: (workbench: CircuitWorkbench) => void;
 }
 
 export class CircuitWorkbench {
@@ -130,7 +130,7 @@ export class CircuitWorkbench {
 
   toggleHint(): void {
     this.showHint = !this.showHint;
-    this.callbacks.onStateChange();
+    this.callbacks.onStateChange(this);
   }
 
   loadPreset(presetId: string): void {
@@ -169,12 +169,12 @@ export class CircuitWorkbench {
     if (tool !== 'select') {
       this.selectedId = null;
     }
-    this.callbacks.onStateChange();
+    this.callbacks.onStateChange(this);
   }
 
   rotate(): void {
     this.rotation = ((this.rotation + 1) % 4) as Rotation;
-    this.callbacks.onStateChange();
+    this.callbacks.onStateChange(this);
   }
 
   togglePower(): void {
@@ -184,7 +184,7 @@ export class CircuitWorkbench {
 
   setShowVoltages(show: boolean): void {
     this.showVoltages = show;
-    this.callbacks.onStateChange();
+    this.callbacks.onStateChange(this);
   }
 
   deleteSelected(): void {
@@ -221,7 +221,7 @@ export class CircuitWorkbench {
       this.levelEval = null;
     }
 
-    this.callbacks.onStateChange();
+    this.callbacks.onStateChange(this);
   }
 
   resize(): void {
@@ -339,7 +339,7 @@ export class CircuitWorkbench {
         } else {
           this.selectedId = null;
         }
-        this.callbacks.onStateChange();
+        this.callbacks.onStateChange(this);
         return;
       }
 
@@ -368,7 +368,7 @@ export class CircuitWorkbench {
           }
           this.wireStart = null;
         }
-        this.callbacks.onStateChange();
+        this.callbacks.onStateChange(this);
         return;
       }
 
