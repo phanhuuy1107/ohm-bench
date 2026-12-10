@@ -104,5 +104,6 @@ describe('DC Circuit Solver (MNA)', () => {
     const closedRes = solveCircuit(closedCircuit);
     expect(closedRes.components['led1'].ledStatus).toBe('LIT');
     expect(closedRes.components['led1'].current).toBeCloseTo(3 / 221, 3);
+    expect(closedRes.components['w1'].current).toBeCloseTo(3 / 221, 3);
   });
 });

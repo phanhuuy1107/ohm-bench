@@ -3,20 +3,68 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OhmBench — Electronic Circuit Simulator</title>
+    <title>OhmBench — Interactive DC Circuit Simulator</title>
   </head>
   <body>
-    <main id="app">
-      <header class="header">
-        <h1>OhmBench</h1>
-        <p>Interactive DC Electronic Circuit Simulator &amp; Puzzle Game</p>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <h1>OhmBench</h1>
+          <span class="tag">DC Circuit Workbench</span>
+        </div>
+
+        <div class="topbar-controls">
+          <label class="preset-wrap">
+            <span>Preset:</span>
+            <select id="preset-select"></select>
+          </label>
+          <button id="btn-power" class="btn-power on">Power: ON</button>
+          <label class="checkbox-wrap">
+            <input type="checkbox" id="chk-voltages" checked />
+            <span>Node Voltages</span>
+          </label>
+          <button id="btn-clear" class="btn-ghost">Clear</button>
+        </div>
       </header>
-      <section class="panel">
-        <h2>Milestone 1: DC Circuit Solver Engine</h2>
-        <p>Core MNA solver is running live below on a sample 5V + 220&Omega; + LED circuit:</p>
-        <pre id="sim-output">Running simulation...</pre>
-      </section>
-    </main>
+
+      <div class="workspace">
+        <aside class="toolbar" id="toolbar">
+          <div class="toolbar-section">Tools</div>
+          <button class="tool-btn active" data-tool="select"><span>1</span> Select / Toggle</button>
+          <button class="tool-btn" data-tool="wire"><span>2</span> Wire</button>
+          <button class="tool-btn" data-tool="delete"><span>9</span> Delete</button>
+
+          <div class="toolbar-section">Components</div>
+          <button class="tool-btn" data-tool="battery"><span>3</span> Battery 5V</button>
+          <button class="tool-btn" data-tool="resistor-220"><span>4</span> Resistor 220&Omega;</button>
+          <button class="tool-btn" data-tool="resistor-1k"><span>5</span> Resistor 1k&Omega;</button>
+          <button class="tool-btn" data-tool="resistor-10k"><span>6</span> Resistor 10k&Omega;</button>
+          <button class="tool-btn" data-tool="led"><span>7</span> LED (2.0V)</button>
+          <button class="tool-btn" data-tool="switch"><span>8</span> Switch</button>
+
+          <div class="toolbar-section">Placement</div>
+          <button id="btn-rotate" class="tool-btn"><span>R</span> Rotate (<em id="rot-label">0&deg;</em>)</button>
+        </aside>
+
+        <main class="canvas-stage">
+          <canvas id="circuit-canvas"></canvas>
+        </main>
+
+        <aside class="inspector">
+          <div class="toolbar-section">Live Telemetry</div>
+          <div id="inspector-content"></div>
+
+          <div class="toolbar-section shortcuts-title">Shortcuts</div>
+          <ul class="shortcuts">
+            <li><kbd>1</kbd>–<kbd>9</kbd> Switch tool</li>
+            <li><kbd>R</kbd> Rotate component 90&deg;</li>
+            <li><kbd>Del</kbd> Delete selected</li>
+            <li><kbd>Esc</kbd> Cancel wire / Select</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

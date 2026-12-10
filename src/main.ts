@@ -1,17 +1,65 @@
 import './style.css';
-import { solveCircuit } from './core/circuitSolver';
-import { CircuitComponent } from './core/types';
+import { ToolType } from './ui/boardTypes';
+import { PRESETS } from './ui/presets';
+import { CircuitWorkbench } from './ui/workbench';
 
-// Sample circuit: 5V Battery -> 220Ω Resistor -> LED -> GND
-const sampleCircuit: CircuitComponent[] = [
-  { id: 'bat1', type: 'battery', voltage: 5, terminals: ['n_vcc', 'n_gnd'] },
-  { id: 'r1', type: 'resistor', resistance: 220, terminals: ['n_vcc', 'n_mid'] },
-  { id: 'led1', type: 'led', forwardVoltage: 2.0, terminals: ['n_mid', 'n_gnd'] },
-];
+const canvas = document.getElementById('circuit-canvas') as HTMLCanvasElement;
+const presetSelect = document.getElementById('preset-select') as HTMLSelectElement;
+const powerBtn = document.getElementById('btn-power') as HTMLButtonElement;
+const voltagesChk = document.getElementById('chk-voltages') as HTMLInputElement;
+const clearBtn = document.getElementById('btn-clear') as HTMLButtonElement;
+const rotateBtn = document.getElementById('btn-rotate') as HTMLButtonElement;
+const rotLabel = document.getElementById('rot-label') as HTMLElement;
+const inspectorEl = document.getElementById('inspector-content') as HTMLElement;
+const toolButtons = Array.from(
+  document.querySelectorAll<HTMLButtonElement>('[data-tool]'),
+);
 
-const result = solveCircuit(sampleCircuit);
+// Populate preset dropdown
+for (const preset of PRESETS) {
+  const opt = document.createElement('option');
+  opt.value = preset.id;
+  opt.textContent = preset.name;
+  presetSelect.appendChild(opt);
+}
 
-const outputEl = document.getElementById('sim-output');
-if (outputEl) {
-  outputEl.textContent = JSON.stringify(result, null, 2);
+const syncUi = (): void => {
+  for (const btn of toolButtons) {
+    btn.classList.toggle('active', btn.dataset.tool === workbench.activeTool);
+  }
+  rotLabel.textContent = `${workbench.rotation * 90}°`;
+  powerBtn.textContent = workbench.powerOn ? 'Power: ON' : 'Power: OFF';
+  powerBtn.classList.toggle('on', workbench.powerOn);
+
+  inspectorEl.innerHTML = workbench.getInspectorHtml();
+
+  const delBtn = document.getElementById('btn-delete-sel');
+  if (delBtn) {
+    delBtn.addEventListener('click', () => workbench.deleteSelected());
+  }
+  const swBtn = document.getElementById('btn-toggle-sw');
+  if (swBtn) {
+    swBtn.addEventListener('click', () => workbench.toggleSelectedSwitch());
+  }
+};
+
+const workbench = new CircuitWorkbench(canvas, { onStateChange: syncUi });
+syncUi();
+
+presetSelect.addEventListener('change', () => {
+  workbench.loadPreset(presetSelect.value);
+});
+
+powerBtn.addEventListener('click', () => workbench.togglePower());
+voltagesChk.addEventListener('change', () =>
+  workbench.setShowVoltages(voltagesChk.checked),
+);
+clearBtn.addEventListener('click', () => workbench.clearBoard());
+rotateBtn.addEventListener('click', () => workbench.rotate());
+
+for (const btn of toolButtons) {
+  btn.addEventListener('click', () => {
+    const tool = btn.dataset.tool as ToolType | undefined;
+    if (tool) workbench.setTool(tool);
+  });
 }

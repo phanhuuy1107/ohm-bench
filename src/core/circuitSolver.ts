@@ -14,6 +14,7 @@ const DEFAULT_LED_MIN_CURRENT = 0.002; // 2 mA
 const DEFAULT_LED_MAX_CURRENT = 0.03; // 30 mA
 const LED_ON_RESISTANCE = 1.0; // Ohms (small dynamic resistance avoids ideal voltage-source loops)
 const CLOSED_SWITCH_RESISTANCE = 1e-3; // 1 mΩ
+const WIRE_RESISTANCE = 1e-4; // 0.1 mΩ (allows measuring exact current through each wire segment)
 const GMIN = 1e-12; // Small conductance to GND prevents singular matrices on floating nodes
 const MAX_DIODE_ITERATIONS = 16;
 
@@ -31,10 +32,6 @@ export function solveCircuit(components: CircuitComponent[]): SimulationResult {
     allTerminals.add(t1);
     uf.add(t0);
     uf.add(t1);
-
-    if (comp.type === 'wire') {
-      uf.union(t0, t1);
-    }
   }
 
   const batteries = components.filter(
@@ -98,7 +95,7 @@ export function solveCircuit(components: CircuitComponent[]): SimulationResult {
       }
     };
 
-    // 1. Stamp resistors and closed switches
+    // 1. Stamp resistors, closed switches, and wire segments
     for (const comp of components) {
       if (comp.type === 'resistor') {
         const resistance = Math.max(comp.resistance, 1e-6);
@@ -112,6 +109,12 @@ export function solveCircuit(components: CircuitComponent[]): SimulationResult {
           getNode(comp.terminals[0]),
           getNode(comp.terminals[1]),
           1 / CLOSED_SWITCH_RESISTANCE,
+        );
+      } else if (comp.type === 'wire') {
+        stampConductance(
+          getNode(comp.terminals[0]),
+          getNode(comp.terminals[1]),
+          1 / WIRE_RESISTANCE,
         );
       }
     }
@@ -262,7 +265,7 @@ export function solveCircuit(components: CircuitComponent[]): SimulationResult {
         break;
       }
       case 'wire': {
-        current = 0;
+        current = roundNearZero(voltageDrop / WIRE_RESISTANCE);
         break;
       }
     }

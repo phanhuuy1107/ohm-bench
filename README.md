@@ -2,7 +2,8 @@
 
 An interactive, educational **DC electronic circuit simulator and puzzle game** built with TypeScript and HTML5 Canvas.
 
-> **Project status:** Milestone 1 completed (DC Circuit Solver Engine + Physics Unit Tests). Interactive Canvas editor and educational puzzle levels are in progress.
+> **Live Demo:** https://phanhuuy1107.github.io/ohm-bench/  
+> **Project status:** Milestone 2 completed (DC Circuit Solver + Interactive HTML5 Canvas Workbench with animated current flow). Educational puzzle levels (Milestone 3) are up next.
 
 ## Motivation
 
@@ -30,8 +31,8 @@ docs/
 ## Roadmap
 
 - [x] **Milestone 1:** Project setup + MNA DC circuit solver (`Battery`, `Resistor`, `LED`, `Switch`, `Wire`) + unit tests
-- [ ] **Milestone 2:** Interactive HTML5 Canvas breadboard/schematic renderer + animated current flow
-- [ ] **Milestone 3:** 5 educational puzzle levels (Ohm's Law, Series/Parallel, AND/OR switches, Voltage Divider) + Sandbox mode
+- [x] **Milestone 2:** Interactive HTML5 Canvas schematic workbench + animated current flow + live telemetry inspector
+- [ ] **Milestone 3:** 5 educational puzzle levels (Ohm's Law, Series/Parallel, AND/OR switches, Voltage Divider) + guided feedback
 - [ ] **Milestone 4:** Automated GitHub Pages deployment + gameplay GIF & documentation polish
 
 ## Running Locally
