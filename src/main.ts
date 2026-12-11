@@ -9,6 +9,8 @@ const powerBtn = document.getElementById('btn-power') as HTMLButtonElement;
 const voltagesChk = document.getElementById('chk-voltages') as HTMLInputElement;
 const clearBtn = document.getElementById('btn-clear') as HTMLButtonElement;
 const rotateBtn = document.getElementById('btn-rotate') as HTMLButtonElement;
+const undoBtn = document.getElementById('btn-undo') as HTMLButtonElement;
+const redoBtn = document.getElementById('btn-redo') as HTMLButtonElement;
 const rotLabel = document.getElementById('rot-label') as HTMLElement;
 const activeToolPill = document.getElementById('active-tool-pill') as HTMLElement;
 const inspectorEl = document.getElementById('inspector-content') as HTMLElement;
@@ -180,6 +182,10 @@ const syncUi = (wb: CircuitWorkbench): void => {
   activeToolPill.textContent = `${t.modePrefix}: ${t.toolLabels[wb.activeTool]}`;
   powerBtn.textContent = wb.powerOn ? t.powerOn : t.powerOff;
   powerBtn.classList.toggle('on', wb.powerOn);
+  undoBtn.disabled = !wb.canUndo();
+  redoBtn.disabled = !wb.canRedo();
+  undoBtn.title = t.undoTitle;
+  redoBtn.title = t.redoTitle;
 
   renderLevelsMenu(wb);
   inspectorEl.innerHTML = wb.getInspectorHtml();
@@ -190,6 +196,33 @@ const syncUi = (wb: CircuitWorkbench): void => {
   document.getElementById('btn-toggle-sw')?.addEventListener('click', () =>
     wb.toggleSelectedSwitch(),
   );
+  document.getElementById('btn-flip-sel')?.addEventListener('click', () =>
+    wb.flipSelectedPolarity(),
+  );
+  for (const btn of inspectorEl.querySelectorAll<HTMLButtonElement>('[data-set-voltage]')) {
+    btn.addEventListener('click', () => {
+      const v = Number(btn.dataset.setVoltage);
+      if (Number.isFinite(v)) wb.setSelectedBatteryVoltage(v);
+    });
+  }
+  for (const btn of inspectorEl.querySelectorAll<HTMLButtonElement>('[data-set-resistance]')) {
+    btn.addEventListener('click', () => {
+      const r = Number(btn.dataset.setResistance);
+      if (Number.isFinite(r)) wb.setSelectedResistance(r);
+    });
+  }
+  const rInput = document.getElementById('input-resistance') as HTMLInputElement | null;
+  const applyResistance = (): void => {
+    if (!rInput) return;
+    const val = Number(rInput.value);
+    if (Number.isFinite(val) && val >= 10) {
+      wb.setSelectedResistance(val);
+    }
+  };
+  document.getElementById('btn-apply-resistance')?.addEventListener('click', applyResistance);
+  rInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') applyResistance();
+  });
   document.getElementById('btn-level-hint')?.addEventListener('click', () =>
     wb.toggleHint(),
   );
@@ -261,3 +294,5 @@ clearBtn.addEventListener('click', () => {
   closeAllMenus();
 });
 rotateBtn.addEventListener('click', () => workbench.rotate());
+undoBtn.addEventListener('click', () => workbench.undo());
+redoBtn.addEventListener('click', () => workbench.redo());

@@ -106,4 +106,30 @@ describe('DC Circuit Solver (MNA)', () => {
     expect(closedRes.components['led1'].current).toBeCloseTo(3 / 221, 3);
     expect(closedRes.components['w1'].current).toBeCloseTo(3 / 221, 3);
   });
+
+  it('lights an LED safely on a 9V battery with a 470Ω resistor (~14.9mA)', () => {
+    const circuit: CircuitComponent[] = [
+      { id: 'bat', type: 'battery', voltage: 9, terminals: ['vcc', 'gnd'] },
+      { id: 'r1', type: 'resistor', resistance: 470, terminals: ['vcc', 'anode'] },
+      { id: 'led1', type: 'led', forwardVoltage: 2.0, terminals: ['anode', 'gnd'] },
+    ];
+
+    const res = solveCircuit(circuit);
+    expect(res.converged).toBe(true);
+    expect(res.components['led1'].ledStatus).toBe('LIT');
+    expect(res.components['led1'].current).toBeCloseTo(7 / 471, 4);
+  });
+
+  it('burns an LED when battery voltage is raised to 12V with only a 220Ω resistor (~45mA)', () => {
+    const circuit: CircuitComponent[] = [
+      { id: 'bat', type: 'battery', voltage: 12, terminals: ['vcc', 'gnd'] },
+      { id: 'r1', type: 'resistor', resistance: 220, terminals: ['vcc', 'anode'] },
+      { id: 'led1', type: 'led', forwardVoltage: 2.0, terminals: ['anode', 'gnd'] },
+    ];
+
+    const res = solveCircuit(circuit);
+    expect(res.converged).toBe(true);
+    expect(res.components['led1'].ledStatus).toBe('BURNED');
+    expect(res.components['led1'].current).toBeGreaterThan(0.04);
+  });
 });

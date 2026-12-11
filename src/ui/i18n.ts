@@ -46,7 +46,12 @@ export interface Translations {
   current: string;
   power: string;
   toggleSwitch: string;
+  flipPolarity: string;
   deleteBtn: string;
+  voltageSetting: string;
+  resistanceSetting: string;
+  undoTitle: string;
+  redoTitle: string;
   idealWire: string;
   switchClosed: string;
   switchOpen: string;
@@ -138,7 +143,12 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
     current: 'Dòng điện (I)',
     power: 'Công suất (P)',
     toggleSwitch: 'Đóng / Ngắt',
+    flipPolarity: 'Đảo cực (+/-)',
     deleteBtn: 'Xóa',
+    voltageSetting: 'Chọn điện áp nguồn:',
+    resistanceSetting: 'Giá trị điện trở (Ω):',
+    undoTitle: 'Hoàn tác (Ctrl+Z)',
+    redoTitle: 'Làm lại (Ctrl+Y)',
     idealWire: 'Dây dẫn lý tưởng (0.1 mΩ)',
     switchClosed: 'ĐÓNG (BẬT)',
     switchOpen: 'NGẮT (TẮT)',
@@ -231,7 +241,12 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
     current: 'Current (I)',
     power: 'Power (P)',
     toggleSwitch: 'Toggle Switch',
+    flipPolarity: 'Flip (+/-)',
     deleteBtn: 'Delete',
+    voltageSetting: 'Battery Voltage:',
+    resistanceSetting: 'Resistance (Ω):',
+    undoTitle: 'Undo (Ctrl+Z)',
+    redoTitle: 'Redo (Ctrl+Y)',
     idealWire: 'Ideal Conductor (0.1 mΩ)',
     switchClosed: 'CLOSED (ON)',
     switchOpen: 'OPEN (OFF)',

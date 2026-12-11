@@ -242,6 +242,74 @@ button {
   color: #ffffff;
 }
 
+.quick-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Inline Parameter Editor inside Telemetry Card */
+.param-editor {
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+  margin-bottom: 0.75rem;
+}
+
+.param-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-bottom: 0.4rem;
+}
+
+.param-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.pill-btn {
+  padding: 0.22rem 0.48rem;
+  font-size: 0.74rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  border-radius: 5px;
+}
+
+.pill-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.pill-btn.active {
+  background: var(--neutral-active);
+  border-color: var(--neutral-active);
+  color: #ffffff;
+}
+
+.param-input-row {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.param-input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3rem 0.45rem;
+  font-size: 0.78rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: #ffffff;
+  color: var(--text);
+}
+
+.param-input-row button {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.6rem;
+}
+
 .active-pill {
   font-size: 0.75rem;
   color: var(--text-secondary);

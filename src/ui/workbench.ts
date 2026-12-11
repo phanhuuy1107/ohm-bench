@@ -51,6 +51,9 @@ export class CircuitWorkbench {
 
   private readonly storageKey = 'ohm-bench:completed-levels';
   private readonly langKey = 'ohm-bench:lang';
+  private readonly maxHistory = 50;
+  private undoStack: PlacedComponent[][] = [];
+  private redoStack: PlacedComponent[][] = [];
   private idCounter = 100;
   private animFrameId = 0;
   private width = 800;
@@ -114,17 +117,63 @@ export class CircuitWorkbench {
     }
   }
 
+  private cloneComponents(list: PlacedComponent[]): PlacedComponent[] {
+    return list.map((c) => ({ ...c, a: { ...c.a }, b: { ...c.b } }));
+  }
+
+  private pushHistory(): void {
+    this.undoStack.push(this.cloneComponents(this.components));
+    if (this.undoStack.length > this.maxHistory) {
+      this.undoStack.shift();
+    }
+    this.redoStack = [];
+  }
+
+  private clearHistory(): void {
+    this.undoStack = [];
+    this.redoStack = [];
+  }
+
+  canUndo(): boolean {
+    return this.undoStack.length > 0;
+  }
+
+  canRedo(): boolean {
+    return this.redoStack.length > 0;
+  }
+
+  undo(): void {
+    const prev = this.undoStack.pop();
+    if (!prev) return;
+    this.redoStack.push(this.cloneComponents(this.components));
+    this.components = prev;
+    if (this.selectedId && !this.components.some((c) => c.id === this.selectedId)) {
+      this.selectedId = null;
+    }
+    this.wireStart = null;
+    this.recompute();
+  }
+
+  redo(): void {
+    const next = this.redoStack.pop();
+    if (!next) return;
+    this.undoStack.push(this.cloneComponents(this.components));
+    this.components = next;
+    if (this.selectedId && !this.components.some((c) => c.id === this.selectedId)) {
+      this.selectedId = null;
+    }
+    this.wireStart = null;
+    this.recompute();
+  }
+
   loadLevel(levelId: string): void {
     const level = PUZZLE_LEVELS.find((l) => l.id === levelId);
     if (!level) return;
     this.activeLevel = level;
     this.activePresetId = null;
     this.showHint = false;
-    this.components = level.starterComponents.map((c) => ({
-      ...c,
-      a: { ...c.a },
-      b: { ...c.b },
-    }));
+    this.components = this.cloneComponents(level.starterComponents);
+    this.clearHistory();
     this.selectedId = null;
     this.wireStart = null;
     this.powerOn = true;
@@ -158,11 +207,8 @@ export class CircuitWorkbench {
     this.activePresetId = preset.id;
     this.levelEval = null;
     this.showHint = false;
-    this.components = preset.components.map((c) => ({
-      ...c,
-      a: { ...c.a },
-      b: { ...c.b },
-    }));
+    this.components = this.cloneComponents(preset.components);
+    this.clearHistory();
     this.selectedId = null;
     this.wireStart = null;
     this.powerOn = true;
@@ -170,6 +216,9 @@ export class CircuitWorkbench {
   }
 
   clearBoard(): void {
+    if (this.components.length > 0) {
+      this.pushHistory();
+    }
     this.activeLevel = null;
     this.activePresetId = null;
     this.levelEval = null;
@@ -206,6 +255,7 @@ export class CircuitWorkbench {
 
   deleteSelected(): void {
     if (!this.selectedId) return;
+    this.pushHistory();
     this.components = this.components.filter((c) => c.id !== this.selectedId);
     this.selectedId = null;
     this.recompute();
@@ -215,7 +265,40 @@ export class CircuitWorkbench {
     if (!this.selectedId) return;
     const comp = this.components.find((c) => c.id === this.selectedId);
     if (comp && comp.type === 'switch') {
+      this.pushHistory();
       comp.closed = !comp.closed;
+      this.recompute();
+    }
+  }
+
+  flipSelectedPolarity(): void {
+    if (!this.selectedId) return;
+    const comp = this.components.find((c) => c.id === this.selectedId);
+    if (comp && (comp.type === 'battery' || comp.type === 'led')) {
+      this.pushHistory();
+      const tmp = comp.a;
+      comp.a = comp.b;
+      comp.b = tmp;
+      this.recompute();
+    }
+  }
+
+  setSelectedBatteryVoltage(volts: number): void {
+    if (!this.selectedId) return;
+    const comp = this.components.find((c) => c.id === this.selectedId);
+    if (comp && comp.type === 'battery' && Number.isFinite(volts) && volts > 0) {
+      this.pushHistory();
+      comp.voltage = Math.min(24, Math.max(1, volts));
+      this.recompute();
+    }
+  }
+
+  setSelectedResistance(ohms: number): void {
+    if (!this.selectedId) return;
+    const comp = this.components.find((c) => c.id === this.selectedId);
+    if (comp && comp.type === 'resistor' && Number.isFinite(ohms) && ohms >= 10) {
+      this.pushHistory();
+      comp.resistance = Math.min(100000, Math.round(ohms));
       this.recompute();
     }
   }
@@ -350,6 +433,7 @@ export class CircuitWorkbench {
         if (hit) {
           this.selectedId = hit.id;
           if (hit.type === 'switch') {
+            this.pushHistory();
             hit.closed = !hit.closed;
             this.recompute();
             return;
@@ -363,6 +447,7 @@ export class CircuitWorkbench {
 
       if (this.activeTool === 'delete') {
         if (hit) {
+          this.pushHistory();
           this.components = this.components.filter((c) => c.id !== hit.id);
           if (this.selectedId === hit.id) this.selectedId = null;
           this.recompute();
@@ -375,6 +460,7 @@ export class CircuitWorkbench {
           this.wireStart = gridPt;
         } else {
           if (this.wireStart.x !== gridPt.x || this.wireStart.y !== gridPt.y) {
+            this.pushHistory();
             const wire: PlacedComponent = {
               id: `w-${++this.idCounter}`,
               type: 'wire',
@@ -399,6 +485,7 @@ export class CircuitWorkbench {
         b,
       );
       if (newComp) {
+        this.pushHistory();
         this.components.push(newComp);
         this.selectedId = newComp.id;
         this.recompute();
@@ -407,6 +494,19 @@ export class CircuitWorkbench {
 
     window.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) {
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        this.undo();
+        return;
+      }
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))
+      ) {
+        e.preventDefault();
+        this.redo();
         return;
       }
       if (e.key === 'r' || e.key === 'R') {
@@ -568,6 +668,47 @@ export class CircuitWorkbench {
     if (selected.type === 'switch') spec = selected.closed ? t.switchClosed : t.switchOpen;
     if (selected.type === 'wire') spec = t.idealWire;
 
+    let editorHtml = '';
+    if (selected.type === 'battery') {
+      const currentV = selected.voltage ?? 5;
+      const voltageChoices = [3, 5, 9, 12];
+      editorHtml = `
+        <div class="param-editor">
+          <div class="param-label">${t.voltageSetting}</div>
+          <div class="param-pills">
+            ${voltageChoices
+              .map(
+                (v) =>
+                  `<button type="button" class="pill-btn ${currentV === v ? 'active' : ''}" data-set-voltage="${v}">${v}V</button>`,
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+    } else if (selected.type === 'resistor') {
+      const currentR = selected.resistance ?? 220;
+      const rChoices = [100, 220, 470, 1000, 4700, 10000];
+      editorHtml = `
+        <div class="param-editor">
+          <div class="param-label">${t.resistanceSetting}</div>
+          <div class="param-pills">
+            ${rChoices
+              .map(
+                (r) =>
+                  `<button type="button" class="pill-btn ${currentR === r ? 'active' : ''}" data-set-resistance="${r}">${formatResistance(r)}</button>`,
+              )
+              .join('')}
+          </div>
+          <div class="param-input-row">
+            <input id="input-resistance" type="number" min="10" max="100000" step="10" value="${currentR}" />
+            <button id="btn-apply-resistance" type="button" class="btn-secondary">Ω</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const canFlip = selected.type === 'battery' || selected.type === 'led';
+
     return `
       ${missionHtml}
       ${statusBanner}
@@ -579,9 +720,11 @@ export class CircuitWorkbench {
           <dt>${t.current}</dt><dd>${curr}</dd>
           <dt>${t.power}</dt><dd>${power}</dd>
         </dl>
+        ${editorHtml}
         <div class="telemetry-actions">
-          ${selected.type === 'switch' ? `<button id="btn-toggle-sw" class="btn-secondary">${t.toggleSwitch}</button>` : ''}
-          <button id="btn-delete-sel" class="btn-danger">${t.deleteBtn}</button>
+          ${selected.type === 'switch' ? `<button id="btn-toggle-sw" class="btn-secondary" type="button">${t.toggleSwitch}</button>` : ''}
+          ${canFlip ? `<button id="btn-flip-sel" class="btn-secondary" type="button">${t.flipPolarity}</button>` : ''}
+          <button id="btn-delete-sel" class="btn-danger" type="button">${t.deleteBtn}</button>
         </div>
       </div>
     `;
