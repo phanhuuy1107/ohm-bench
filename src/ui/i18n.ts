@@ -50,6 +50,9 @@ export interface Translations {
   deleteBtn: string;
   voltageSetting: string;
   resistanceSetting: string;
+  capacitanceSetting: string;
+  dischargeBtn: string;
+  scopeTitle: string;
   undoTitle: string;
   redoTitle: string;
   idealWire: string;
@@ -94,6 +97,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       'resistor-220': 'Điện trở 220Ω',
       'resistor-1k': 'Điện trở 1kΩ',
       'resistor-10k': 'Điện trở 10kΩ',
+      capacitor: 'Tụ điện 1000µF',
       led: 'Đèn LED (2.0V)',
       switch: 'Công tắc',
       delete: 'Xóa',
@@ -109,6 +113,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       'burn-led': 'LED quá dòng (Cháy!)',
       'voltage-divider': 'Cầu phân áp (2.5V)',
       'parallel-leds': 'Hai LED song song',
+      'rc-charging': 'Mạch nạp tụ RC (τ = 1.0s)',
     },
     presetDescriptions: {
       'safe-led':
@@ -119,6 +124,8 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
         'Hai điện trở 1kΩ mắc nối tiếp chia đều nguồn 5V thành đúng 2.50V tại điểm giữa.',
       'parallel-leds':
         'Hai nhánh (220Ω + LED) mắc song song độc lập, mỗi nhánh nhận dòng ~13.6 mA.',
+      'rc-charging':
+        'Nguồn 5V + Công tắc + 1kΩ + Tụ 1000µF (τ = R·C = 1.0s). Quan sát đường cong nạp áp Vc(t) trên đồ thị sóng bên phải!',
     },
     sandboxNote: 'Ghi chú:',
     sandboxCleared:
@@ -147,6 +154,9 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
     deleteBtn: 'Xóa',
     voltageSetting: 'Chọn điện áp nguồn:',
     resistanceSetting: 'Giá trị điện trở (Ω):',
+    capacitanceSetting: 'Điện dung tụ (µF):',
+    dischargeBtn: 'Xả tụ (0V)',
+    scopeTitle: 'Đồ thị điện áp tụ Vc(t)',
     undoTitle: 'Hoàn tác (Ctrl+Z)',
     redoTitle: 'Làm lại (Ctrl+Y)',
     idealWire: 'Dây dẫn lý tưởng (0.1 mΩ)',
@@ -192,6 +202,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       'resistor-220': 'Resistor 220Ω',
       'resistor-1k': 'Resistor 1kΩ',
       'resistor-10k': 'Resistor 10kΩ',
+      capacitor: 'Capacitor 1000µF',
       led: 'LED (2.0V)',
       switch: 'Switch',
       delete: 'Delete',
@@ -207,6 +218,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       'burn-led': 'LED Overcurrent (Burn)',
       'voltage-divider': 'Voltage Divider (2.5V)',
       'parallel-leds': 'Parallel LEDs',
+      'rc-charging': 'RC Charging (τ = 1.0s)',
     },
     presetDescriptions: {
       'safe-led':
@@ -217,6 +229,8 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
         'Two 1kΩ resistors divide 5V evenly into 2.50V at the midpoint.',
       'parallel-leds':
         'Two independent 220Ω + LED branches in parallel, each receiving ~13.6 mA.',
+      'rc-charging':
+        '5V + Switch + 1kΩ Resistor + 1000µF Capacitor (τ = R·C = 1.0s). Watch Vc(t) rise exponentially on the Mini Oscilloscope!',
     },
     sandboxNote: 'Note:',
     sandboxCleared:
@@ -245,6 +259,9 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
     deleteBtn: 'Delete',
     voltageSetting: 'Battery Voltage:',
     resistanceSetting: 'Resistance (Ω):',
+    capacitanceSetting: 'Capacitance (µF):',
+    dischargeBtn: 'Discharge (0V)',
+    scopeTitle: 'Capacitor Voltage Vc(t)',
     undoTitle: 'Undo (Ctrl+Z)',
     redoTitle: 'Redo (Ctrl+Y)',
     idealWire: 'Ideal Conductor (0.1 mΩ)',

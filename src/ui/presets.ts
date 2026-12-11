@@ -67,4 +67,21 @@ export const PRESETS: CircuitPreset[] = [
       { id: 'w-bot2', type: 'wire', a: { x: 8, y: 9 }, b: { x: 3, y: 9 } },
     ],
   },
+  {
+    id: 'rc-charging',
+    name: 'RC Charging (τ = 1.0s)',
+    description:
+      '5V + Switch + 1kΩ Resistor + 1000µF Capacitor (τ = R·C = 1.0s). Watch Vc(t) rise exponentially on the Mini Oscilloscope, or click Discharge to replay!',
+    components: [
+      { id: 'bat-1', type: 'battery', voltage: 5, a: { x: 4, y: 3 }, b: { x: 4, y: 9 } },
+      { id: 'w-1', type: 'wire', a: { x: 4, y: 3 }, b: { x: 6, y: 3 } },
+      { id: 'sw-1', type: 'switch', closed: true, a: { x: 6, y: 3 }, b: { x: 8, y: 3 } },
+      { id: 'r-1', type: 'resistor', resistance: 1000, a: { x: 8, y: 3 }, b: { x: 10, y: 3 } },
+      { id: 'w-2', type: 'wire', a: { x: 10, y: 3 }, b: { x: 12, y: 3 } },
+      { id: 'w-3', type: 'wire', a: { x: 12, y: 3 }, b: { x: 12, y: 5 } },
+      { id: 'cap-1', type: 'capacitor', capacitance: 0.001, a: { x: 12, y: 5 }, b: { x: 12, y: 7 } },
+      { id: 'w-4', type: 'wire', a: { x: 12, y: 7 }, b: { x: 12, y: 9 } },
+      { id: 'w-5', type: 'wire', a: { x: 12, y: 9 }, b: { x: 4, y: 9 } },
+    ],
+  },
 ];

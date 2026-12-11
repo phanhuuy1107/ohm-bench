@@ -14,6 +14,9 @@ const redoBtn = document.getElementById('btn-redo') as HTMLButtonElement;
 const rotLabel = document.getElementById('rot-label') as HTMLElement;
 const activeToolPill = document.getElementById('active-tool-pill') as HTMLElement;
 const inspectorEl = document.getElementById('inspector-content') as HTMLElement;
+const scopePanel = document.getElementById('scope-panel') as HTMLElement;
+const scopeCanvas = document.getElementById('scope-canvas') as HTMLCanvasElement;
+const dischargeBtn = document.getElementById('btn-discharge') as HTMLButtonElement;
 const levelsMenuPanel = document.getElementById('levels-menu-panel') as HTMLElement;
 const shortcutsList = document.getElementById('shortcuts-list') as HTMLElement;
 
@@ -190,6 +193,10 @@ const syncUi = (wb: CircuitWorkbench): void => {
   renderLevelsMenu(wb);
   inspectorEl.innerHTML = wb.getInspectorHtml();
 
+  const showScope = wb.hasCapacitor();
+  scopePanel.classList.toggle('hidden', !showScope);
+  wb.setScopeCanvas(showScope ? scopeCanvas : null);
+
   document.getElementById('btn-delete-sel')?.addEventListener('click', () =>
     wb.deleteSelected(),
   );
@@ -209,6 +216,12 @@ const syncUi = (wb: CircuitWorkbench): void => {
     btn.addEventListener('click', () => {
       const r = Number(btn.dataset.setResistance);
       if (Number.isFinite(r)) wb.setSelectedResistance(r);
+    });
+  }
+  for (const btn of inspectorEl.querySelectorAll<HTMLButtonElement>('[data-set-capacitance]')) {
+    btn.addEventListener('click', () => {
+      const c = Number(btn.dataset.setCapacitance);
+      if (Number.isFinite(c)) wb.setSelectedCapacitance(c);
     });
   }
   const rInput = document.getElementById('input-resistance') as HTMLInputElement | null;
@@ -296,3 +309,4 @@ clearBtn.addEventListener('click', () => {
 rotateBtn.addEventListener('click', () => workbench.rotate());
 undoBtn.addEventListener('click', () => workbench.undo());
 redoBtn.addEventListener('click', () => workbench.redo());
+dischargeBtn.addEventListener('click', () => workbench.dischargeCapacitors());

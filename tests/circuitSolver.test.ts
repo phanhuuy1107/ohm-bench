@@ -132,4 +132,44 @@ describe('DC Circuit Solver (MNA)', () => {
     expect(res.components['led1'].ledStatus).toBe('BURNED');
     expect(res.components['led1'].current).toBeGreaterThan(0.04);
   });
+
+  it('simulates RC capacitor charging to ~63.2% of 5V at t = τ = R·C = 1.0s', () => {
+    const circuit: CircuitComponent[] = [
+      { id: 'bat', type: 'battery', voltage: 5, terminals: ['vcc', 'gnd'] },
+      { id: 'r1', type: 'resistor', resistance: 1000, terminals: ['vcc', 'node_c'] },
+      { id: 'c1', type: 'capacitor', capacitance: 0.001, terminals: ['node_c', 'gnd'] },
+    ];
+
+    const dt = 1 / 60;
+    let vCap = 0;
+    for (let step = 0; step < 60; step++) {
+      const res = solveCircuit(circuit, { dt, capacitorVoltages: { c1: vCap } });
+      expect(res.converged).toBe(true);
+      vCap = res.components['c1'].voltageDrop;
+    }
+
+    // Analytical Vc(τ) = 5 * (1 - e^-1) ≈ 3.1606 V
+    expect(vCap).toBeGreaterThan(3.08);
+    expect(vCap).toBeLessThan(3.24);
+  });
+
+  it('simulates RC capacitor discharging to ~36.8% of 5V at t = τ = 1.0s', () => {
+    const circuit: CircuitComponent[] = [
+      { id: 'bat', type: 'battery', voltage: 0, terminals: ['gnd_ref', 'gnd'] },
+      { id: 'r1', type: 'resistor', resistance: 1000, terminals: ['node_c', 'gnd'] },
+      { id: 'c1', type: 'capacitor', capacitance: 0.001, terminals: ['node_c', 'gnd'] },
+    ];
+
+    const dt = 1 / 60;
+    let vCap = 5.0;
+    for (let step = 0; step < 60; step++) {
+      const res = solveCircuit(circuit, { dt, capacitorVoltages: { c1: vCap } });
+      expect(res.converged).toBe(true);
+      vCap = res.components['c1'].voltageDrop;
+    }
+
+    // Analytical Vc(τ) = 5 * e^-1 ≈ 1.8394 V
+    expect(vCap).toBeGreaterThan(1.76);
+    expect(vCap).toBeLessThan(1.92);
+  });
 });

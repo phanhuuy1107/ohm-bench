@@ -53,6 +53,9 @@
                     <button class="menu-item" type="button" data-tool="resistor-10k">
                       <span data-tool-label="resistor-10k">Điện trở 10kΩ</span><kbd>6</kbd>
                     </button>
+                    <button class="menu-item" type="button" data-tool="capacitor">
+                      <span data-tool-label="capacitor">Tụ điện 1000µF</span><kbd>0</kbd>
+                    </button>
                   </div>
                 </div>
 
@@ -104,6 +107,9 @@
                 </button>
                 <button class="menu-item" type="button" data-preset="parallel-leds">
                   <span data-preset-label="parallel-leds">Hai LED song song</span>
+                </button>
+                <button class="menu-item" type="button" data-preset="rc-charging">
+                  <span data-preset-label="rc-charging">Mạch nạp tụ RC (τ = 1.0s)</span>
                 </button>
 
                 <div class="menu-divider"></div>
@@ -198,6 +204,14 @@
         <aside class="inspector">
           <div class="inspector-section" data-i18n="telemetryHeader">Đo kiểm &amp; Chẩn đoán</div>
           <div id="inspector-content"></div>
+
+          <div id="scope-panel" class="scope-panel hidden">
+            <div class="scope-header">
+              <span class="inspector-section" data-i18n="scopeTitle">Đồ thị điện áp tụ Vc(t)</span>
+              <button id="btn-discharge" class="pill-btn" type="button" data-i18n="dischargeBtn">Xả tụ (0V)</button>
+            </div>
+            <canvas id="scope-canvas"></canvas>
+          </div>
 
           <div class="inspector-section shortcuts-title" data-i18n="shortcutsHeader">Phím tắt nhanh</div>
           <ul class="shortcuts" id="shortcuts-list"></ul>

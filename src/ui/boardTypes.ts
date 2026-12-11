@@ -12,6 +12,7 @@ export type ToolType =
   | 'resistor-220'
   | 'resistor-1k'
   | 'resistor-10k'
+  | 'capacitor'
   | 'led'
   | 'switch'
   | 'delete';
@@ -25,6 +26,7 @@ export interface PlacedComponent {
   b: GridPoint;
   voltage?: number;
   resistance?: number;
+  capacitance?: number;
   forwardVoltage?: number;
   closed?: boolean;
 }
@@ -59,7 +61,23 @@ export function toCircuitComponent(item: PlacedComponent): CircuitComponent {
       return { id: item.id, type: 'switch', closed: item.closed ?? false, terminals };
     case 'wire':
       return { id: item.id, type: 'wire', terminals };
+    case 'capacitor':
+      return {
+        id: item.id,
+        type: 'capacitor',
+        capacitance: item.capacitance ?? 0.001,
+        terminals,
+      };
   }
+}
+
+export function formatCapacitance(farads: number): string {
+  const micro = farads * 1e6;
+  if (micro >= 1000) {
+    const milli = farads * 1e3;
+    return Number.isInteger(milli) ? `${milli}mF` : `${Math.round(micro)}µF`;
+  }
+  return `${Math.round(micro)}µF`;
 }
 
 export function formatResistance(ohms: number): string {

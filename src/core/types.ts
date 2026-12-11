@@ -1,4 +1,4 @@
-export type ComponentType = 'battery' | 'resistor' | 'led' | 'switch' | 'wire';
+export type ComponentType = 'battery' | 'resistor' | 'led' | 'switch' | 'wire' | 'capacitor';
 
 export interface BaseComponent {
   id: string;
@@ -44,12 +44,26 @@ export interface WireComponent extends BaseComponent {
   type: 'wire';
 }
 
+export interface CapacitorComponent extends BaseComponent {
+  type: 'capacitor';
+  /** Capacitance in Farads (F), e.g. 0.001 = 1000 µF */
+  capacitance: number;
+}
+
 export type CircuitComponent =
   | BatteryComponent
   | ResistorComponent
   | LedComponent
   | SwitchComponent
-  | WireComponent;
+  | WireComponent
+  | CapacitorComponent;
+
+export interface SolveOptions {
+  /** Time step in seconds for transient analysis (e.g. 1/60). If omitted, capacitors act as DC open circuits. */
+  dt?: number;
+  /** Previous voltage V(terminal[0]) - V(terminal[1]) across each capacitor by ID */
+  capacitorVoltages?: Record<string, number>;
+}
 
 export type LedStatus = 'OFF' | 'LIT' | 'BURNED';
 

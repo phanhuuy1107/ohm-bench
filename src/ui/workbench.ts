@@ -6,6 +6,7 @@ import {
   PuzzleLevel,
 } from '../game/levels';
 import {
+  formatCapacitance,
   formatCurrent,
   formatResistance,
   getSecondPoint,
@@ -21,6 +22,7 @@ import {
   renderBoard,
 } from './canvasRenderer';
 import { Lang, TRANSLATIONS } from './i18n';
+import { renderOscilloscope } from './oscilloscope';
 import { PRESETS } from './presets';
 
 export interface WorkbenchCallbacks {
@@ -54,6 +56,10 @@ export class CircuitWorkbench {
   private readonly maxHistory = 50;
   private undoStack: PlacedComponent[][] = [];
   private redoStack: PlacedComponent[][] = [];
+  private capacitorVoltages: Record<string, number> = {};
+  private scopeHistory: number[] = [];
+  private scopeCanvas: HTMLCanvasElement | null = null;
+  private lastFrameMs = 0;
   private idCounter = 100;
   private animFrameId = 0;
   private width = 800;
@@ -129,9 +135,43 @@ export class CircuitWorkbench {
     this.redoStack = [];
   }
 
+  setScopeCanvas(canvas: HTMLCanvasElement | null): void {
+    this.scopeCanvas = canvas;
+  }
+
+  hasCapacitor(): boolean {
+    return this.components.some((c) => c.type === 'capacitor');
+  }
+
+  getActiveCapacitor(): PlacedComponent | null {
+    const selected = this.components.find(
+      (c) => c.id === this.selectedId && c.type === 'capacitor',
+    );
+    if (selected) return selected;
+    return this.components.find((c) => c.type === 'capacitor') ?? null;
+  }
+
+  dischargeCapacitors(): void {
+    this.capacitorVoltages = {};
+    this.scopeHistory = [];
+    this.recompute();
+  }
+
+  setSelectedCapacitance(farads: number): void {
+    if (!this.selectedId) return;
+    const comp = this.components.find((c) => c.id === this.selectedId);
+    if (comp && comp.type === 'capacitor' && Number.isFinite(farads) && farads > 0) {
+      this.pushHistory();
+      comp.capacitance = farads;
+      this.recompute();
+    }
+  }
+
   private clearHistory(): void {
     this.undoStack = [];
     this.redoStack = [];
+    this.capacitorVoltages = {};
+    this.scopeHistory = [];
   }
 
   canUndo(): boolean {
@@ -305,7 +345,11 @@ export class CircuitWorkbench {
 
   recompute(): void {
     const coreComponents = this.components.map(toCircuitComponent);
-    this.simulation = solveCircuit(coreComponents);
+    const hasCap = this.hasCapacitor();
+    this.simulation = solveCircuit(
+      coreComponents,
+      hasCap ? { dt: 1 / 60, capacitorVoltages: this.capacitorVoltages } : undefined,
+    );
 
     if (this.activeLevel) {
       this.levelEval = this.activeLevel.evaluate(
@@ -325,6 +369,39 @@ export class CircuitWorkbench {
     this.callbacks.onStateChange(this);
   }
 
+  private stepTransient(dt: number): void {
+    const coreComponents = this.components.map(toCircuitComponent);
+    this.simulation = solveCircuit(coreComponents, {
+      dt,
+      capacitorVoltages: this.capacitorVoltages,
+    });
+
+    for (const comp of this.components) {
+      if (comp.type === 'capacitor') {
+        const res = this.simulation.components[comp.id];
+        this.capacitorVoltages[comp.id] = res ? res.voltageDrop : 0;
+      }
+    }
+
+    const activeCap = this.getActiveCapacitor();
+    if (activeCap) {
+      const vNow = this.capacitorVoltages[activeCap.id] ?? 0;
+      this.scopeHistory.push(vNow);
+      if (this.scopeHistory.length > 240) {
+        this.scopeHistory.shift();
+      }
+      if (this.scopeCanvas) {
+        const maxBat = Math.max(
+          5,
+          ...this.components
+            .filter((c) => c.type === 'battery')
+            .map((c) => c.voltage ?? 5),
+        );
+        renderOscilloscope(this.scopeCanvas, this.scopeHistory, maxBat);
+      }
+    }
+  }
+
   resize(): void {
     const rect = this.canvas.parentElement?.getBoundingClientRect();
     if (!rect) return;
@@ -340,6 +417,16 @@ export class CircuitWorkbench {
 
   private startLoop(): void {
     const frame = (nowMs: number): void => {
+      const dt =
+        this.lastFrameMs > 0
+          ? Math.min(0.033, Math.max(0.004, (nowMs - this.lastFrameMs) / 1000))
+          : 1 / 60;
+      this.lastFrameMs = nowMs;
+
+      if (this.powerOn && this.hasCapacitor()) {
+        this.stepTransient(dt);
+      }
+
       renderBoard(this.ctx, this.width, this.height, {
         components: this.components,
         simulation: this.simulation,
@@ -399,6 +486,8 @@ export class CircuitWorkbench {
         return { id, type: 'resistor', resistance: 1000, a, b };
       case 'resistor-10k':
         return { id, type: 'resistor', resistance: 10000, a, b };
+      case 'capacitor':
+        return { id, type: 'capacitor', capacitance: 0.001, a, b };
       case 'led':
         return { id, type: 'led', forwardVoltage: 2.0, a, b };
       case 'switch':
@@ -534,6 +623,8 @@ export class CircuitWorkbench {
         this.setTool('switch');
       } else if (e.key === '9') {
         this.setTool('delete');
+      } else if (e.key === '0') {
+        this.setTool('capacitor');
       }
     });
 
@@ -664,6 +755,7 @@ export class CircuitWorkbench {
     let spec = '';
     if (selected.type === 'battery') spec = `${selected.voltage ?? 5} V DC`;
     if (selected.type === 'resistor') spec = formatResistance(selected.resistance ?? 220);
+    if (selected.type === 'capacitor') spec = formatCapacitance(selected.capacitance ?? 0.001);
     if (selected.type === 'led') spec = `Vf = ${selected.forwardVoltage ?? 2.0} V · ${res?.ledStatus ?? 'OFF'}`;
     if (selected.type === 'switch') spec = selected.closed ? t.switchClosed : t.switchOpen;
     if (selected.type === 'wire') spec = t.idealWire;
@@ -702,6 +794,22 @@ export class CircuitWorkbench {
           <div class="param-input-row">
             <input id="input-resistance" type="number" min="10" max="100000" step="10" value="${currentR}" />
             <button id="btn-apply-resistance" type="button" class="btn-secondary">Ω</button>
+          </div>
+        </div>
+      `;
+    } else if (selected.type === 'capacitor') {
+      const currentC = selected.capacitance ?? 0.001;
+      const cChoices = [0.0001, 0.00047, 0.001, 0.0022];
+      editorHtml = `
+        <div class="param-editor">
+          <div class="param-label">${t.capacitanceSetting}</div>
+          <div class="param-pills">
+            ${cChoices
+              .map(
+                (c) =>
+                  `<button type="button" class="pill-btn ${Math.abs(currentC - c) < 1e-6 ? 'active' : ''}" data-set-capacitance="${c}">${formatCapacitance(c)}</button>`,
+              )
+              .join('')}
           </div>
         </div>
       `;

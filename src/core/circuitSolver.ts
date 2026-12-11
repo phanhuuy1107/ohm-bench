@@ -6,6 +6,7 @@ import {
   LedComponent,
   LedStatus,
   SimulationResult,
+  SolveOptions,
 } from './types';
 import { UnionFind } from './unionFind';
 
@@ -22,7 +23,12 @@ const MAX_DIODE_ITERATIONS = 16;
  * Solves a DC circuit using Modified Nodal Analysis (MNA) with an iterative
  * piecewise-linear diode model for LEDs.
  */
-export function solveCircuit(components: CircuitComponent[]): SimulationResult {
+export function solveCircuit(
+  components: CircuitComponent[],
+  options?: SolveOptions,
+): SimulationResult {
+  const dt = options?.dt;
+  const capVoltages = options?.capacitorVoltages ?? {};
   const allTerminals = new Set<string>();
   const uf = new UnionFind();
 
@@ -95,7 +101,7 @@ export function solveCircuit(components: CircuitComponent[]): SimulationResult {
       }
     };
 
-    // 1. Stamp resistors, closed switches, and wire segments
+    // 1. Stamp resistors, closed switches, wire segments, and transient capacitors
     for (const comp of components) {
       if (comp.type === 'resistor') {
         const resistance = Math.max(comp.resistance, 1e-6);
@@ -116,6 +122,17 @@ export function solveCircuit(components: CircuitComponent[]): SimulationResult {
           getNode(comp.terminals[1]),
           1 / WIRE_RESISTANCE,
         );
+      } else if (comp.type === 'capacitor' && dt && dt > 0) {
+        // Backward Euler companion model: i_C = (C / dt) * v_C - (C / dt) * v_prev
+        const nA = getNode(comp.terminals[0]);
+        const nB = getNode(comp.terminals[1]);
+        const gEq = Math.max(comp.capacitance, 1e-12) / dt;
+        const vPrev = capVoltages[comp.id] ?? 0;
+        const iEq = gEq * vPrev;
+
+        stampConductance(nA, nB, gEq);
+        if (nA > 0) b[nA - 1] += iEq;
+        if (nB > 0) b[nB - 1] -= iEq;
       }
     }
 
@@ -266,6 +283,16 @@ export function solveCircuit(components: CircuitComponent[]): SimulationResult {
       }
       case 'wire': {
         current = roundNearZero(voltageDrop / WIRE_RESISTANCE);
+        break;
+      }
+      case 'capacitor': {
+        if (dt && dt > 0) {
+          const gEq = Math.max(comp.capacitance, 1e-12) / dt;
+          const vPrev = capVoltages[comp.id] ?? 0;
+          current = roundNearZero(gEq * (voltageDrop - vPrev));
+        } else {
+          current = 0;
+        }
         break;
       }
     }

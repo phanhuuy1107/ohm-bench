@@ -1,5 +1,6 @@
 import { ComponentResult, SimulationResult } from '../core/types';
 import {
+  formatCapacitance,
   formatResistance,
   GridPoint,
   PlacedComponent,
@@ -251,6 +252,37 @@ function drawComponent(
       ctx.stroke();
 
       drawLabel(ctx, mid, -16, formatResistance(comp.resistance ?? 220), angle, '#1e293b');
+      break;
+    }
+
+    case 'capacitor': {
+      const mid = len / 2;
+      const gap = 5;
+      const vCap = result?.voltageDrop ?? 0;
+
+      // Leads
+      ctx.strokeStyle = baseColor;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(mid - gap, 0);
+      ctx.moveTo(mid + gap, 0);
+      ctx.lineTo(len, 0);
+      ctx.stroke();
+
+      // Parallel capacitor plates
+      ctx.strokeStyle = Math.abs(vCap) > 0.2 ? '#2563eb' : baseColor;
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(mid - gap, -13);
+      ctx.lineTo(mid - gap, 13);
+      ctx.moveTo(mid + gap, -13);
+      ctx.lineTo(mid + gap, 13);
+      ctx.stroke();
+
+      const capText = formatCapacitance(comp.capacitance ?? 0.001);
+      const label = opts.isGhost ? capText : `${capText} · ${vCap.toFixed(1)}V`;
+      drawLabel(ctx, mid, -22, label, angle, '#1e293b');
       break;
     }
 

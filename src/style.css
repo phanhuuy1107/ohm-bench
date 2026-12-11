@@ -785,6 +785,37 @@ button {
   font-size: 0.85rem;
 }
 
+/* Mini Oscilloscope Panel */
+.scope-panel {
+  margin-top: 0.5rem;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem;
+}
+
+.scope-panel.hidden {
+  display: none;
+}
+
+.scope-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.scope-header .inspector-section {
+  margin-bottom: 0;
+}
+
+#scope-canvas {
+  width: 100%;
+  height: 112px;
+  display: block;
+}
+
 .shortcuts {
   list-style: none;
   font-size: 0.76rem;
